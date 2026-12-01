@@ -249,9 +249,9 @@ class _InfractionsSubViewState extends State<_InfractionsSubView> {
         }
       } catch (e) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Erro ao enviar defesa: $e')),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text('Erro ao enviar defesa: $e')));
         }
       }
     }
@@ -321,261 +321,264 @@ class _InfractionsSubViewState extends State<_InfractionsSubView> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        children: [
-          if (widget.canManage) ...[
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Total: ${_infractions.length} ocorrências',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                  ),
-                ),
-                FilledButton.icon(
-                  icon: const Icon(Icons.add, size: 18),
-                  label: const Text('Nova Notificação'),
-                  onPressed: _openNewInfractionDialog,
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-          ],
-          Expanded(
-            child: _loading
-                ? const Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(32),
-                      child: SaaSLoadingState(
-                        message: 'Carregando notificações e advertências...',
-                      ),
+    return _CommunityActionScaffold(
+      label: 'Nova Notificação',
+      icon: Icons.add_rounded,
+      onPressed: widget.canManage ? _openNewInfractionDialog : null,
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            if (widget.canManage) ...[
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Total: ${_infractions.length} ocorrências',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
                     ),
-                  )
-                : _infractions.isEmpty
-                ? const SaaSEmptyState(
-                    icon: Icons.verified_user_outlined,
-                    title: 'Nenhuma advertência ou multa',
-                    subtitle:
-                        'Sua unidade está em total conformidade com o regulamento interno. Parabéns!',
-                  )
-                : ListView.separated(
-                    itemCount: _infractions.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 8),
-                    itemBuilder: (context, idx) {
-                      final inf = _infractions[idx];
-                      final status = (inf['status']?.toString() ?? 'ISSUED')
-                          .toUpperCase();
-                      final canDefend = status == 'ISSUED';
-                      final hasDefense =
-                          inf['defense'] != null &&
-                          inf['defense'].toString().isNotEmpty;
-
-                      return Card(
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          side: const BorderSide(color: Color(0xFFE2E8F0)),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(14),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(
-                                    '${inf['type'] == 'FINE' ? 'Multa' : 'Advertência'}: ${inf['title']}',
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 15,
-                                    ),
-                                  ),
-                                  Chip(
-                                    label: Text(
-                                      status,
-                                      style: const TextStyle(fontSize: 11),
-                                    ),
-                                    backgroundColor: const Color(0xFFFEF3C7),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 4),
-                              Wrap(
-                                spacing: 8,
-                                children: [
-                                  if (inf['unitLabel'] != null &&
-                                      inf['unitLabel'].toString().isNotEmpty)
-                                    Text(
-                                      'Unidade: ${inf['unitLabel']}',
-                                      style: const TextStyle(
-                                        fontSize: 11.5,
-                                        fontWeight: FontWeight.w600,
-                                        color: Color(0xFF2563EB),
-                                      ),
-                                    ),
-                                  if (inf['issuedByName'] != null &&
-                                      inf['issuedByName'].toString().isNotEmpty)
-                                    Text(
-                                      '• Emitida por: ${inf['issuedByName']}',
-                                      style: const TextStyle(
-                                        fontSize: 11.5,
-                                        color: Color(0xFF64748B),
-                                      ),
-                                    ),
-                                  if (inf['createdAt'] != null)
-                                    Text(
-                                      '• ${formatDate(inf['createdAt'])}',
-                                      style: const TextStyle(
-                                        fontSize: 11.5,
-                                        color: Color(0xFF94A3B8),
-                                      ),
-                                    ),
-                                ],
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                inf['description'] ?? '',
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  color: Color(0xFF334155),
-                                ),
-                              ),
-                              if (hasDefense) ...[
-                                const SizedBox(height: 8),
-                                Container(
-                                  width: double.infinity,
-                                  padding: const EdgeInsets.all(8),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFF1F5F9),
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                  child: Text(
-                                    'Defesa do morador: ${inf['defense']}',
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      fontStyle: FontStyle.italic,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                              if (inf['judgment'] != null) ...[
-                                const SizedBox(height: 6),
-                                Container(
-                                  width: double.infinity,
-                                  padding: const EdgeInsets.all(8),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFECFDF5),
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                  child: Text(
-                                    'Parecer da administração: ${inf['judgment']}',
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      color: Color(0xFF065F46),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                              if (widget.canManage &&
-                                  hasDefense &&
-                                  status != 'CANCELLED' &&
-                                  status != 'CONFIRMED') ...[
-                                const SizedBox(height: 10),
-                                SingleChildScrollView(
-                                  scrollDirection: Axis.horizontal,
-                                  child: Row(
-                                    children: [
-                                      FilledButton.icon(
-                                        style: FilledButton.styleFrom(
-                                          backgroundColor: const Color(
-                                            0xFF15803D,
-                                          ),
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 10,
-                                            vertical: 4,
-                                          ),
-                                          minimumSize: Size.zero,
-                                          tapTargetSize:
-                                              MaterialTapTargetSize.shrinkWrap,
-                                        ),
-                                        icon: const Icon(
-                                          Icons.check_rounded,
-                                          size: 15,
-                                        ),
-                                        label: const Text(
-                                          'Acatar Defesa (Cancelar)',
-                                          style: TextStyle(fontSize: 11.5),
-                                        ),
-                                        onPressed: () => _judgeDefense(
-                                          inf['id'],
-                                          'CANCELLED',
-                                          'Defesa acolhida pela administração.',
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      OutlinedButton.icon(
-                                        style: OutlinedButton.styleFrom(
-                                          foregroundColor: const Color(
-                                            0xFFDC2626,
-                                          ),
-                                          side: const BorderSide(
-                                            color: Color(0xFFF87171),
-                                          ),
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 10,
-                                            vertical: 4,
-                                          ),
-                                          minimumSize: Size.zero,
-                                          tapTargetSize:
-                                              MaterialTapTargetSize.shrinkWrap,
-                                        ),
-                                        icon: const Icon(
-                                          Icons.close_rounded,
-                                          size: 15,
-                                        ),
-                                        label: const Text(
-                                          'Manter Multa',
-                                          style: TextStyle(fontSize: 11.5),
-                                        ),
-                                        onPressed: () => _judgeDefense(
-                                          inf['id'],
-                                          'CONFIRMED',
-                                          'Defesa indeferida. Infração mantida.',
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ] else if (canDefend && !widget.canManage) ...[
-                                const SizedBox(height: 10),
-                                Align(
-                                  alignment: Alignment.centerRight,
-                                  child: FilledButton.tonalIcon(
-                                    icon: const Icon(
-                                      Icons.shield_outlined,
-                                      size: 16,
-                                    ),
-                                    label: const Text(
-                                      'Apresentar Defesa Prévia',
-                                    ),
-                                    onPressed: () => _submitDefense(inf['id']),
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                      );
-                    },
                   ),
-          ),
-        ],
+                ],
+              ),
+              const SizedBox(height: 12),
+            ],
+            Expanded(
+              child: _loading
+                  ? const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(32),
+                        child: SaaSLoadingState(
+                          message: 'Carregando notificações e advertências...',
+                        ),
+                      ),
+                    )
+                  : _infractions.isEmpty
+                  ? const SaaSEmptyState(
+                      icon: Icons.verified_user_outlined,
+                      title: 'Nenhuma advertência ou multa',
+                      subtitle:
+                          'Sua unidade está em total conformidade com o regulamento interno. Parabéns!',
+                    )
+                  : ListView.separated(
+                      itemCount: _infractions.length,
+                      separatorBuilder: (_, __) => const SizedBox(height: 8),
+                      itemBuilder: (context, idx) {
+                        final inf = _infractions[idx];
+                        final status = (inf['status']?.toString() ?? 'ISSUED')
+                            .toUpperCase();
+                        final canDefend = status == 'ISSUED';
+                        final hasDefense =
+                            inf['defense'] != null &&
+                            inf['defense'].toString().isNotEmpty;
+
+                        return Card(
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            side: const BorderSide(color: Color(0xFFE2E8F0)),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(14),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      '${inf['type'] == 'FINE' ? 'Multa' : 'Advertência'}: ${inf['title']}',
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 15,
+                                      ),
+                                    ),
+                                    Chip(
+                                      label: Text(
+                                        status,
+                                        style: const TextStyle(fontSize: 11),
+                                      ),
+                                      backgroundColor: const Color(0xFFFEF3C7),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 4),
+                                Wrap(
+                                  spacing: 8,
+                                  children: [
+                                    if (inf['unitLabel'] != null &&
+                                        inf['unitLabel'].toString().isNotEmpty)
+                                      Text(
+                                        'Unidade: ${inf['unitLabel']}',
+                                        style: const TextStyle(
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w600,
+                                          color: Color(0xFF2563EB),
+                                        ),
+                                      ),
+                                    if (inf['issuedByName'] != null &&
+                                        inf['issuedByName']
+                                            .toString()
+                                            .isNotEmpty)
+                                      Text(
+                                        '• Emitida por: ${inf['issuedByName']}',
+                                        style: const TextStyle(
+                                          fontSize: 11.5,
+                                          color: Color(0xFF64748B),
+                                        ),
+                                      ),
+                                    if (inf['createdAt'] != null)
+                                      Text(
+                                        '• ${formatDate(inf['createdAt'])}',
+                                        style: const TextStyle(
+                                          fontSize: 11.5,
+                                          color: Color(0xFF94A3B8),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  inf['description'] ?? '',
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    color: Color(0xFF334155),
+                                  ),
+                                ),
+                                if (hasDefense) ...[
+                                  const SizedBox(height: 8),
+                                  Container(
+                                    width: double.infinity,
+                                    padding: const EdgeInsets.all(8),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFF1F5F9),
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    child: Text(
+                                      'Defesa do morador: ${inf['defense']}',
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        fontStyle: FontStyle.italic,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                                if (inf['judgment'] != null) ...[
+                                  const SizedBox(height: 6),
+                                  Container(
+                                    width: double.infinity,
+                                    padding: const EdgeInsets.all(8),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFECFDF5),
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    child: Text(
+                                      'Parecer da administração: ${inf['judgment']}',
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        color: Color(0xFF065F46),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                                if (widget.canManage &&
+                                    hasDefense &&
+                                    status != 'CANCELLED' &&
+                                    status != 'CONFIRMED') ...[
+                                  const SizedBox(height: 10),
+                                  SingleChildScrollView(
+                                    scrollDirection: Axis.horizontal,
+                                    child: Row(
+                                      children: [
+                                        FilledButton.icon(
+                                          style: FilledButton.styleFrom(
+                                            backgroundColor: const Color(
+                                              0xFF15803D,
+                                            ),
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 10,
+                                              vertical: 4,
+                                            ),
+                                            minimumSize: Size.zero,
+                                            tapTargetSize: MaterialTapTargetSize
+                                                .shrinkWrap,
+                                          ),
+                                          icon: const Icon(
+                                            Icons.check_rounded,
+                                            size: 15,
+                                          ),
+                                          label: const Text(
+                                            'Acatar Defesa (Cancelar)',
+                                            style: TextStyle(fontSize: 11.5),
+                                          ),
+                                          onPressed: () => _judgeDefense(
+                                            inf['id'],
+                                            'CANCELLED',
+                                            'Defesa acolhida pela administração.',
+                                          ),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        OutlinedButton.icon(
+                                          style: OutlinedButton.styleFrom(
+                                            foregroundColor: const Color(
+                                              0xFFDC2626,
+                                            ),
+                                            side: const BorderSide(
+                                              color: Color(0xFFF87171),
+                                            ),
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 10,
+                                              vertical: 4,
+                                            ),
+                                            minimumSize: Size.zero,
+                                            tapTargetSize: MaterialTapTargetSize
+                                                .shrinkWrap,
+                                          ),
+                                          icon: const Icon(
+                                            Icons.close_rounded,
+                                            size: 15,
+                                          ),
+                                          label: const Text(
+                                            'Manter Multa',
+                                            style: TextStyle(fontSize: 11.5),
+                                          ),
+                                          onPressed: () => _judgeDefense(
+                                            inf['id'],
+                                            'CONFIRMED',
+                                            'Defesa indeferida. Infração mantida.',
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ] else if (canDefend && !widget.canManage) ...[
+                                  const SizedBox(height: 10),
+                                  Align(
+                                    alignment: Alignment.centerRight,
+                                    child: FilledButton.tonalIcon(
+                                      icon: const Icon(
+                                        Icons.shield_outlined,
+                                        size: 16,
+                                      ),
+                                      label: const Text(
+                                        'Apresentar Defesa Prévia',
+                                      ),
+                                      onPressed: () =>
+                                          _submitDefense(inf['id']),
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -824,165 +827,167 @@ class _LockersSubViewState extends State<_LockersSubView> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Armários Inteligentes (${_lockers.length})',
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
+    return _CommunityActionScaffold(
+      label: 'Depositar no Locker',
+      icon: Icons.add_box_outlined,
+      onPressed: widget.canManage ? _openDepositDialog : null,
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Armários Inteligentes (${_lockers.length})',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
                 ),
-              ),
-              if (widget.canManage)
-                FilledButton.icon(
-                  icon: const Icon(Icons.add_box_outlined, size: 18),
-                  label: const Text('Depositar no Locker'),
-                  onPressed: _openDepositDialog,
-                ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Expanded(
-            child: _loading
-                ? const Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(32),
-                      child: SaaSLoadingState(
-                        message: 'Carregando status dos lockers...',
-                      ),
-                    ),
-                  )
-                : _lockers.isEmpty
-                ? const SaaSEmptyState(
-                    icon: Icons.all_inbox_outlined,
-                    title: 'Nenhum armário ocupado',
-                    subtitle:
-                        'Não há encomendas aguardando retirada em armários inteligentes no momento.',
-                  )
-                : ListView.separated(
-                    itemCount: _lockers.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 8),
-                    itemBuilder: (context, idx) {
-                      final l = _lockers[idx];
-                      final isOccupied = l['status'] == 'OCCUPIED';
-                      final pin = l['pinCode'];
-
-                      return Card(
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          side: const BorderSide(color: Color(0xFFE2E8F0)),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Expanded(
+              child: _loading
+                  ? const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(32),
+                        child: SaaSLoadingState(
+                          message: 'Carregando status dos lockers...',
                         ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(14),
-                          child: Row(
-                            children: [
-                              const CircleAvatar(
-                                backgroundColor: Color(0xFFDCFCE7),
-                                child: Icon(
-                                  Icons.lock_open_rounded,
-                                  color: Color(0xFF15803D),
+                      ),
+                    )
+                  : _lockers.isEmpty
+                  ? const SaaSEmptyState(
+                      icon: Icons.all_inbox_outlined,
+                      title: 'Nenhum armário ocupado',
+                      subtitle:
+                          'Não há encomendas aguardando retirada em armários inteligentes no momento.',
+                    )
+                  : ListView.separated(
+                      itemCount: _lockers.length,
+                      separatorBuilder: (_, __) => const SizedBox(height: 8),
+                      itemBuilder: (context, idx) {
+                        final l = _lockers[idx];
+                        final isOccupied = l['status'] == 'OCCUPIED';
+                        final pin = l['pinCode'];
+
+                        return Card(
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            side: const BorderSide(color: Color(0xFFE2E8F0)),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(14),
+                            child: Row(
+                              children: [
+                                const CircleAvatar(
+                                  backgroundColor: Color(0xFFDCFCE7),
+                                  child: Icon(
+                                    Icons.lock_open_rounded,
+                                    color: Color(0xFF15803D),
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(width: 14),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'Compartimento ${l['compartmentNumber']}',
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 16,
-                                      ),
-                                    ),
-                                    Text(
-                                      'Código: ${l['trackingCode'] ?? 'Sem rastreio'} • Entregador: ${l['courierName'] ?? 'Portaria'}',
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Wrap(
-                                      spacing: 8,
-                                      children: [
-                                        if (l['unitLabel'] != null &&
-                                            l['unitLabel']
-                                                .toString()
-                                                .isNotEmpty)
-                                          Text(
-                                            'Unidade: ${l['unitLabel']}',
-                                            style: const TextStyle(
-                                              fontSize: 11.5,
-                                              fontWeight: FontWeight.w600,
-                                              color: Color(0xFF2563EB),
-                                            ),
-                                          ),
-                                        if (l['recipientName'] != null &&
-                                            l['recipientName']
-                                                .toString()
-                                                .isNotEmpty)
-                                          Text(
-                                            'Destinatário: ${l['recipientName']}',
-                                            style: const TextStyle(
-                                              fontSize: 11.5,
-                                              color: Color(0xFF64748B),
-                                            ),
-                                          ),
-                                        if (l['depositedByName'] != null &&
-                                            l['depositedByName']
-                                                .toString()
-                                                .isNotEmpty)
-                                          Text(
-                                            '• Depositado por: ${l['depositedByName']}',
-                                            style: const TextStyle(
-                                              fontSize: 11.5,
-                                              color: Color(0xFF64748B),
-                                            ),
-                                          ),
-                                        if (l['depositedAt'] != null)
-                                          Text(
-                                            '• ${formatDateTime(l['depositedAt'])}',
-                                            style: const TextStyle(
-                                              fontSize: 11.5,
-                                              color: Color(0xFF94A3B8),
-                                            ),
-                                          ),
-                                      ],
-                                    ),
-                                    if (pin != null)
-                                      Padding(
-                                        padding: const EdgeInsets.only(top: 2),
-                                        child: Text(
-                                          'Seu PIN: $pin',
-                                          style: const TextStyle(
-                                            color: Color(0xFF15803D),
-                                            fontWeight: FontWeight.bold,
-                                          ),
+                                const SizedBox(width: 14),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Compartimento ${l['compartmentNumber']}',
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 16,
                                         ),
                                       ),
-                                  ],
-                                ),
-                              ),
-                              if (isOccupied)
-                                FilledButton.icon(
-                                  icon: const Icon(
-                                    Icons.vpn_key_rounded,
-                                    size: 16,
+                                      Text(
+                                        'Código: ${l['trackingCode'] ?? 'Sem rastreio'} • Entregador: ${l['courierName'] ?? 'Portaria'}',
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Wrap(
+                                        spacing: 8,
+                                        children: [
+                                          if (l['unitLabel'] != null &&
+                                              l['unitLabel']
+                                                  .toString()
+                                                  .isNotEmpty)
+                                            Text(
+                                              'Unidade: ${l['unitLabel']}',
+                                              style: const TextStyle(
+                                                fontSize: 11.5,
+                                                fontWeight: FontWeight.w600,
+                                                color: Color(0xFF2563EB),
+                                              ),
+                                            ),
+                                          if (l['recipientName'] != null &&
+                                              l['recipientName']
+                                                  .toString()
+                                                  .isNotEmpty)
+                                            Text(
+                                              'Destinatário: ${l['recipientName']}',
+                                              style: const TextStyle(
+                                                fontSize: 11.5,
+                                                color: Color(0xFF64748B),
+                                              ),
+                                            ),
+                                          if (l['depositedByName'] != null &&
+                                              l['depositedByName']
+                                                  .toString()
+                                                  .isNotEmpty)
+                                            Text(
+                                              '• Depositado por: ${l['depositedByName']}',
+                                              style: const TextStyle(
+                                                fontSize: 11.5,
+                                                color: Color(0xFF64748B),
+                                              ),
+                                            ),
+                                          if (l['depositedAt'] != null)
+                                            Text(
+                                              '• ${formatDateTime(l['depositedAt'])}',
+                                              style: const TextStyle(
+                                                fontSize: 11.5,
+                                                color: Color(0xFF94A3B8),
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                      if (pin != null)
+                                        Padding(
+                                          padding: const EdgeInsets.only(
+                                            top: 2,
+                                          ),
+                                          child: Text(
+                                            'Seu PIN: $pin',
+                                            style: const TextStyle(
+                                              color: Color(0xFF15803D),
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        ),
+                                    ],
                                   ),
-                                  label: const Text('Retirar'),
-                                  onPressed: () => _retrieve(l['id']),
                                 ),
-                            ],
+                                if (isOccupied)
+                                  FilledButton.icon(
+                                    icon: const Icon(
+                                      Icons.vpn_key_rounded,
+                                      size: 16,
+                                    ),
+                                    label: const Text('Retirar'),
+                                    onPressed: () => _retrieve(l['id']),
+                                  ),
+                              ],
+                            ),
                           ),
-                        ),
-                      );
-                    },
-                  ),
-          ),
-        ],
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1212,113 +1217,115 @@ class _GuestListsSubViewState extends State<_GuestListsSubView> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Listas de Convidados (${_lists.length})',
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
+    return _CommunityActionScaffold(
+      label: 'Nova Lista',
+      icon: Icons.add_rounded,
+      onPressed: _openCreateGuestListDialog,
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Listas de Convidados (${_lists.length})',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
                 ),
-              ),
-              FilledButton.icon(
-                icon: const Icon(Icons.add, size: 18),
-                label: const Text('Nova Lista'),
-                onPressed: _openCreateGuestListDialog,
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Expanded(
-            child: _loading
-                ? const Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(32),
-                      child: SaaSLoadingState(
-                        message: 'Carregando listas de convidados...',
-                      ),
-                    ),
-                  )
-                : _lists.isEmpty
-                ? const SaaSEmptyState(
-                    icon: Icons.checklist_rtl_rounded,
-                    title: 'Nenhuma lista de convidados',
-                    subtitle:
-                        'Crie listas para eventos, festas e churrascos para sincronização com a portaria.',
-                  )
-                : ListView.separated(
-                    itemCount: _lists.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 8),
-                    itemBuilder: (context, idx) {
-                      final gl = _lists[idx];
-                      final guests = (gl['guests'] as List? ?? [])
-                          .whereType<Map<String, dynamic>>()
-                          .toList();
-
-                      return Card(
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          side: const BorderSide(color: Color(0xFFE2E8F0)),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Expanded(
+              child: _loading
+                  ? const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(32),
+                        child: SaaSLoadingState(
+                          message: 'Carregando listas de convidados...',
                         ),
-                        child: ExpansionTile(
-                          leading: const CircleAvatar(
-                            backgroundColor: Color(0xFFE0E7FF),
-                            child: Icon(
-                              Icons.celebration_rounded,
-                              color: Color(0xFF2F3FB0),
-                            ),
+                      ),
+                    )
+                  : _lists.isEmpty
+                  ? const SaaSEmptyState(
+                      icon: Icons.checklist_rtl_rounded,
+                      title: 'Nenhuma lista de convidados',
+                      subtitle:
+                          'Crie listas para eventos, festas e churrascos para sincronização com a portaria.',
+                    )
+                  : ListView.separated(
+                      itemCount: _lists.length,
+                      separatorBuilder: (_, __) => const SizedBox(height: 8),
+                      itemBuilder: (context, idx) {
+                        final gl = _lists[idx];
+                        final guests = (gl['guests'] as List? ?? [])
+                            .whereType<Map<String, dynamic>>()
+                            .toList();
+
+                        return Card(
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            side: const BorderSide(color: Color(0xFFE2E8F0)),
                           ),
-                          title: Text(
-                            gl['eventTitle'] ?? 'Festa',
-                            style: const TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                          subtitle: Text(
-                            [
-                              'Anfitrião: ${gl['hostName'] ?? 'Morador'}',
-                              if (gl['eventDate'] != null)
-                                formatDateTime(gl['eventDate']),
-                              '${guests.length} convidados',
-                              if (gl['notes']?.toString().trim().isNotEmpty ==
-                                  true)
-                                'Portaria: ${gl['notes']}',
-                            ].join(' • '),
-                          ),
-                          trailing: IconButton(
-                            icon: const Icon(Icons.person_add_alt),
-                            tooltip: 'Adicionar Convidado',
-                            onPressed: () => _addGuestDialog(gl['id']),
-                          ),
-                          children: [
-                            ...guests.map(
-                              (g) => ListTile(
-                                dense: true,
-                                leading: Icon(
-                                  g['checkedIn'] == true
-                                      ? Icons.check_circle
-                                      : Icons.person_outline,
-                                  color: g['checkedIn'] == true
-                                      ? Colors.green
-                                      : Colors.grey,
-                                ),
-                                title: Text(g['guestName'] ?? ''),
-                                subtitle: Text(
-                                  g['documentNumber'] ?? 'Sem documento',
-                                ),
+                          child: ExpansionTile(
+                            leading: const CircleAvatar(
+                              backgroundColor: Color(0xFFE0E7FF),
+                              child: Icon(
+                                Icons.celebration_rounded,
+                                color: Color(0xFF2F3FB0),
                               ),
                             ),
-                          ],
-                        ),
-                      );
-                    },
-                  ),
-          ),
-        ],
+                            title: Text(
+                              gl['eventTitle'] ?? 'Festa',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            subtitle: Text(
+                              [
+                                'Anfitrião: ${gl['hostName'] ?? 'Morador'}',
+                                if (gl['eventDate'] != null)
+                                  formatDateTime(gl['eventDate']),
+                                '${guests.length} convidados',
+                                if (gl['notes']?.toString().trim().isNotEmpty ==
+                                    true)
+                                  'Portaria: ${gl['notes']}',
+                              ].join(' • '),
+                            ),
+                            trailing: IconButton(
+                              icon: const Icon(Icons.person_add_alt),
+                              tooltip: 'Adicionar Convidado',
+                              onPressed: () => _addGuestDialog(gl['id']),
+                            ),
+                            children: [
+                              ...guests.map(
+                                (g) => ListTile(
+                                  dense: true,
+                                  leading: Icon(
+                                    g['checkedIn'] == true
+                                        ? Icons.check_circle
+                                        : Icons.person_outline,
+                                    color: g['checkedIn'] == true
+                                        ? Colors.green
+                                        : Colors.grey,
+                                  ),
+                                  title: Text(g['guestName'] ?? ''),
+                                  subtitle: Text(
+                                    g['documentNumber'] ?? 'Sem documento',
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -2145,7 +2152,9 @@ class _MaintenanceSubViewState extends State<_MaintenanceSubView> {
     );
 
     final statusText = statusCtrl.text;
-    final parsedActualCost = double.tryParse(actualCost.text.replaceAll(',', '.'));
+    final parsedActualCost = double.tryParse(
+      actualCost.text.replaceAll(',', '.'),
+    );
     final notesText = notes.text.trim();
     final feedbackText = feedbackCtrl.text.trim();
     statusCtrl.dispose();
@@ -2237,21 +2246,60 @@ class _MaintenanceSubViewState extends State<_MaintenanceSubView> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
                   child: SegmentedButton<int>(
+                    showSelectedIcon: false,
+                    style: SegmentedButton.styleFrom(
+                      visualDensity: VisualDensity.compact,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 8,
+                      ),
+                      textStyle: const TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                     segments: [
                       ButtonSegment(
                         value: 0,
-                        icon: const Icon(Icons.assignment_outlined, size: 18),
-                        label: Text('Ordens (${_orders.length})'),
+                        icon: MediaQuery.sizeOf(context).width >= 480
+                            ? const Icon(Icons.assignment_outlined, size: 17)
+                            : null,
+                        label: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            'Ordens (${_orders.length})',
+                            maxLines: 1,
+                            softWrap: false,
+                          ),
+                        ),
                       ),
                       ButtonSegment(
                         value: 1,
-                        icon: const Icon(Icons.event_repeat_rounded, size: 18),
-                        label: Text('Preventiva (${_equipment.length})'),
+                        icon: MediaQuery.sizeOf(context).width >= 480
+                            ? const Icon(Icons.event_repeat_rounded, size: 17)
+                            : null,
+                        label: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            'Preventiva (${_equipment.length})',
+                            maxLines: 1,
+                            softWrap: false,
+                          ),
+                        ),
                       ),
                       ButtonSegment(
                         value: 2,
-                        icon: const Icon(Icons.engineering_outlined, size: 18),
-                        label: Text('Fornecedores (${_suppliers.length})'),
+                        icon: MediaQuery.sizeOf(context).width >= 480
+                            ? const Icon(Icons.engineering_outlined, size: 17)
+                            : null,
+                        label: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            'Fornecedores (${_suppliers.length})',
+                            maxLines: 1,
+                            softWrap: false,
+                          ),
+                        ),
                       ),
                     ],
                     selected: {_subTab},

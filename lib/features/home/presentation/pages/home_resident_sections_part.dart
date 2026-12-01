@@ -1475,21 +1475,60 @@ extension _HomeResidentSectionsExtension on _HomePageState {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 SegmentedButton<String>(
+                  showSelectedIcon: false,
+                  style: SegmentedButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 8,
+                    ),
+                    textStyle: const TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                   segments: [
                     ButtonSegment(
                       value: 'SCHEDULED',
-                      label: Text('Agendadas (${scheduled.length})'),
-                      icon: const Icon(Icons.event_available_rounded),
+                      label: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          'Agendadas (${scheduled.length})',
+                          maxLines: 1,
+                          softWrap: false,
+                        ),
+                      ),
+                      icon: MediaQuery.sizeOf(context).width >= 480
+                          ? const Icon(Icons.event_available_rounded, size: 17)
+                          : null,
                     ),
                     ButtonSegment(
                       value: 'PAST',
-                      label: Text('Já passaram (${past.length})'),
-                      icon: const Icon(Icons.history_rounded),
+                      label: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          'Já passaram (${past.length})',
+                          maxLines: 1,
+                          softWrap: false,
+                        ),
+                      ),
+                      icon: MediaQuery.sizeOf(context).width >= 480
+                          ? const Icon(Icons.history_rounded, size: 17)
+                          : null,
                     ),
                     ButtonSegment(
                       value: 'CANCELLED',
-                      label: Text('Canceladas (${cancelled.length})'),
-                      icon: const Icon(Icons.cancel_outlined),
+                      label: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          'Canceladas (${cancelled.length})',
+                          maxLines: 1,
+                          softWrap: false,
+                        ),
+                      ),
+                      icon: MediaQuery.sizeOf(context).width >= 480
+                          ? const Icon(Icons.cancel_outlined, size: 17)
+                          : null,
                     ),
                   ],
                   selected: {_reservationFilter},

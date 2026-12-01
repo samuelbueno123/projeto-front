@@ -143,8 +143,8 @@ class _AdminAnalyticsViewState extends State<AdminAnalyticsView> {
                             _reload();
                           },
                           options: const [
-                            (value: 'ALL', label: 'Todos Módulos'),
-                            (value: 'OPERATIONS', label: 'Portaria/Op'),
+                            (value: 'ALL', label: 'Todos'),
+                            (value: 'OPERATIONS', label: 'Portaria'),
                             (value: 'FINANCE', label: 'Financeiro'),
                             (value: 'COMMUNITY', label: 'Comunidade'),
                           ],

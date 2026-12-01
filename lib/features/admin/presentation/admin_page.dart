@@ -1021,6 +1021,7 @@ class _AdminPageState extends State<AdminPage> {
                       ),
                       const SizedBox(width: 12),
                       Expanded(
+                        flex: 2,
                         child: Align(
                           alignment: Alignment.centerRight,
                           child: SingleChildScrollView(
@@ -2307,9 +2308,34 @@ class _AdminPageState extends State<AdminPage> {
                   isDanger: true,
                 ),
               ],
-              child: const Padding(
-                padding: EdgeInsets.all(8),
-                child: Icon(Icons.more_vert_rounded, color: Colors.white),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.28),
+                  ),
+                ),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.tune_rounded,
+                      color: Colors.white,
+                      size: 16,
+                    ),
+                    SizedBox(width: 4),
+                    Text(
+                      'Mais',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -2424,28 +2450,31 @@ class _AdminPageState extends State<AdminPage> {
                         ],
                       ),
                       const SizedBox(height: 12),
-                      Row(
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 12,
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Olá, ${firstNameOf(widget.userName, fallback: 'administrador')}!',
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 22,
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                'Olá, ${firstNameOf(widget.userName, fallback: 'administrador')}!',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 21,
+                                  fontWeight: FontWeight.bold,
                                 ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  widget.userEmail ??
-                                      'Console Global Multi-Condomínio',
-                                  style: const TextStyle(color: Colors.white70),
-                                ),
-                              ],
-                            ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                widget.userEmail ??
+                                    'Console Global Multi-Condomínio',
+                                style: const TextStyle(color: Colors.white70),
+                              ),
+                            ],
                           ),
                           FilledButton.icon(
                             style: FilledButton.styleFrom(
@@ -2818,7 +2847,10 @@ Future<Map<String, dynamic>?> showCreateCondominiumDialog({
           ],
         ),
         content: SizedBox(
-          width: 440,
+          width: (MediaQuery.sizeOf(dialogContext).width - 64).clamp(
+            240.0,
+            440.0,
+          ),
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -3229,7 +3261,7 @@ class _AdminResourceViewState extends State<_AdminResourceView> {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                        mainAxisAlignment: MainAxisAlignment.end,
                         children: [
                           IconButton(
                             tooltip: 'Página anterior',
@@ -3275,38 +3307,54 @@ class _AdminResourceViewState extends State<_AdminResourceView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  if (widget.onBack != null)
-                    IconButton(
-                      tooltip: 'Voltar à visão geral',
-                      icon: const Icon(Icons.arrow_back),
-                      onPressed: widget.onBack,
-                    ),
-                  const SizedBox(width: 8),
-                  Text(
-                    widget.title,
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const Spacer(),
-                  if (_supportsCreate)
-                    FilledButton.icon(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: SaaSColors.primary,
-                        foregroundColor: Colors.white,
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (widget.onBack != null)
+                        IconButton(
+                          tooltip: 'Voltar à visão geral',
+                          icon: const Icon(Icons.arrow_back),
+                          onPressed: widget.onBack,
+                        ),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          widget.title,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ),
-                      onPressed: _createRecord,
-                      icon: const Icon(Icons.add, size: 18),
-                      label: Text('Novo em ${widget.title}'),
-                    ),
-                  const SizedBox(width: 8),
-                  IconButton(
-                    tooltip: 'Atualizar',
-                    icon: const Icon(Icons.refresh),
-                    onPressed: () => setState(_load),
+                    ],
+                  ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (_supportsCreate)
+                        FilledButton.icon(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: SaaSColors.primary,
+                            foregroundColor: Colors.white,
+                          ),
+                          onPressed: _createRecord,
+                          icon: const Icon(Icons.add, size: 18),
+                          label: Text('Novo em ${widget.title}'),
+                        ),
+                      const SizedBox(width: 4),
+                      IconButton(
+                        tooltip: 'Atualizar',
+                        icon: const Icon(Icons.refresh),
+                        onPressed: () => setState(_load),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -3503,7 +3551,7 @@ class _AdminRecordCard extends StatelessWidget {
           builder: (ctx, setDlg) => AlertDialog(
             title: const Text('Exclusão Controlada e Auditada'),
             content: SizedBox(
-              width: 440,
+              width: (MediaQuery.sizeOf(ctx).width - 64).clamp(240.0, 440.0),
               child: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -3715,7 +3763,10 @@ Future<void> showRecordDetailsDialog({
         ],
       ),
       content: SizedBox(
-        width: 460,
+        width: (MediaQuery.sizeOf(dialogContext).width - 64).clamp(
+          240.0,
+          460.0,
+        ),
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,

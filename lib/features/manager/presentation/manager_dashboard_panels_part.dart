@@ -8,15 +8,6 @@ extension _ManagerDashboardPanelsExtension on _ManagerPageState {
         resolveAvatarImageProvider(rawImageUrl) ??
         const AssetImage(AppAssets.condoCoverDefault);
     final firstName = firstNameOf(widget.userName, fallback: 'Síndico');
-    final openTickets = _intStat(
-      'openTicketsCount',
-      _tickets
-          .where((t) => t['status'] == 'OPEN' || t['status'] == 'IN_PROGRESS')
-          .length,
-    );
-    final overdueMaint = _intStat('overdueMaintenanceCount');
-    final opHealthy = openTickets == 0 && overdueMaint == 0;
-
     final bannerContent = Padding(
       padding: const EdgeInsets.all(18),
       child: Column(
@@ -44,58 +35,9 @@ extension _ManagerDashboardPanelsExtension on _ManagerPageState {
                           ),
                         ),
                         const SizedBox(width: 10),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: (opHealthy
-                                    ? SaaSColors.success
-                                    : SaaSColors.warning)
-                                .withValues(alpha: 0.22),
-                            borderRadius: BorderRadius.circular(999),
-                            border: Border.all(
-                              color: (opHealthy
-                                      ? SaaSColors.success
-                                      : SaaSColors.warning)
-                                  .withValues(alpha: 0.5),
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                opHealthy
-                                    ? Icons.verified_rounded
-                                    : Icons.engineering_rounded,
-                                size: 13,
-                                color: Colors.white,
-                              ),
-                              const SizedBox(width: 5),
-                              Text(
-                                opHealthy
-                                    ? 'Operação Normal'
-                                    : '${openTickets + overdueMaint} pendência(s)',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
                       ],
                     ),
                     const SizedBox(height: 4),
-                    Text(
-                      'Painel Executivo do Síndico • Gestão integrada de unidades, finanças e operação',
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.78),
-                        fontSize: 12.5,
-                      ),
-                    ),
                   ],
                 ),
               ),
@@ -337,22 +279,6 @@ extension _ManagerDashboardPanelsExtension on _ManagerPageState {
           iconColor: SaaSColors.warning,
           subtitle: '$todayRes hoje • $weekRes nos próximos 7 dias',
           onTap: _openReservationsMenu,
-        ),
-        SaaSMetricCard(
-          title: 'Assistente IA',
-          value: _hasFeature('AI_ASSISTANT')
-              ? 'Ativo & Monitorando'
-              : 'Plano Enterprise',
-          icon: _hasFeature('AI_ASSISTANT')
-              ? Icons.auto_awesome_rounded
-              : Icons.lock_outline_rounded,
-          iconColor: _hasFeature('AI_ASSISTANT')
-              ? SaaSColors.purple
-              : SaaSColors.warning,
-          subtitle: _hasFeature('AI_ASSISTANT')
-              ? _buildAiMonitorSummary()
-              : 'Disponível no plano Enterprise ou assinatura ativa',
-          onTap: _openCondoAssistant,
         ),
       ],
     );

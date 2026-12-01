@@ -123,20 +123,6 @@ extension CommunityApiGovernanceExtension on CommunityApi {
     return res is Map<String, dynamic> ? res : <String, dynamic>{};
   }
 
-  // 22. ASSISTENTE INTELIGENTE CONDOMINIAL & RELATÓRIOS GERENCIAIS
-  Future<Map<String, dynamic>> askAssistant(
-    num condoId,
-    String question, [
-    String? category,
-  ]) async {
-    final res = await api.send(
-      'POST',
-      '/condominiums/$condoId/assistant/query',
-      body: {'question': question, if (category != null) 'category': category},
-    );
-    return res is Map<String, dynamic> ? res : <String, dynamic>{};
-  }
-
   Future<Map<String, dynamic>> getDashboardReport(
     num condoId, {
     String? startDate,

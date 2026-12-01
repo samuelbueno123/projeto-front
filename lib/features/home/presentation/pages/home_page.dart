@@ -12,7 +12,6 @@ import '../../../../core/services/realtime_service.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/command_palette.dart';
-import '../../../../core/widgets/condo_assistant_sheet.dart';
 import '../../../../core/widgets/custom_menus.dart';
 import '../../../../core/widgets/emergency_sos_banner.dart';
 import '../../../../core/widgets/enter_search_field.dart';
@@ -510,23 +509,6 @@ class _HomePageState extends State<HomePage> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final unreadCount = _notifications.where((e) => e['read'] != true).length;
 
-    if (_tab == 4) {
-      return UserProfilePage(
-        token: widget.token,
-        userName: widget.userName,
-        userEmail: widget.userEmail,
-        provider: widget.authProvider,
-        onLogout: widget.onLogout,
-        onClose: () {
-          setState(() => _tab = 0);
-          _load();
-        },
-        reauthenticateWithGoogle: widget.reauthenticateWithGoogle,
-        refreshWithCredentials: widget.refreshWithCredentials,
-        refreshGoogleSession: widget.refreshGoogleSession,
-      );
-    }
-
     const navTabs = <int>[0, 1, 2, 3, 5, 6, 7, 4];
     const destinations = <AncoraNavDestination>[
       AncoraNavDestination(
@@ -602,13 +584,6 @@ class _HomePageState extends State<HomePage> {
         category: 'Conta',
       ),
       AncoraCommandAction(
-        id: 'assistant',
-        title: 'Perguntar ao assistente do condomínio',
-        icon: Icons.auto_awesome_rounded,
-        onExecute: _openAssistantModal,
-        category: 'Ações rápidas',
-      ),
-      AncoraCommandAction(
         id: 'billing',
         title: 'Consultar boletos e pagamentos',
         icon: Icons.receipt_long_outlined,
@@ -658,47 +633,85 @@ class _HomePageState extends State<HomePage> {
         banner: _canManage && condoId != null && _hasFeature('EMERGENCY_SOS')
             ? EmergencySosBanner(api: _api, condominiumId: condoId)
             : null,
-        headerActions: [
-          if (condoId != null && _hasFeature('EMERGENCY_SOS'))
-            IconButton(
-              tooltip: 'Acionar alerta SOS',
-              onPressed: _openEmergencySos,
-              icon: const Icon(
-                Icons.emergency_rounded,
-                color: Color(0xFFDC2626),
-              ),
-            ),
-          IconButton(
-            tooltip: 'Serviços do condomínio',
-            onPressed: _showMoreMenus,
-            icon: const Icon(Icons.grid_view_rounded),
-          ),
-          if (condoId != null && _hasFeature('AI_ASSISTANT'))
-            IconButton(
-              tooltip: 'Assistente IA do condomínio',
-              onPressed: _openAssistantModal,
-              icon: const Icon(
-                Icons.auto_awesome_rounded,
-                color: Color(0xFFD97706),
-              ),
-            ),
-          IconButton(
-            tooltip: 'Notificações',
-            onPressed: _showNotifications,
-            icon: Badge(
-              label: Text(unreadCount > 99 ? '99+' : '$unreadCount'),
-              isLabelVisible: unreadCount > 0,
-              child: const Icon(Icons.notifications_none_rounded),
-            ),
-          ),
-          UserAvatar(
-            imageSource: _profile['profileImage']?.toString(),
-            name: _profile['firstName']?.toString() ?? widget.userName,
-            radius: 17,
-            onTap: () => setState(() => _tab = 4),
-            tooltip: 'Meu perfil',
-          ),
-        ],
+        headerActions: MediaQuery.sizeOf(context).width < 960
+            ? [
+                IconButton(
+                  tooltip: 'Notificações',
+                  visualDensity: VisualDensity.compact,
+                  onPressed: _showNotifications,
+                  icon: Badge(
+                    label: Text(unreadCount > 99 ? '99+' : '$unreadCount'),
+                    isLabelVisible: unreadCount > 0,
+                    child: const Icon(Icons.notifications_none_rounded),
+                  ),
+                ),
+                AncoraContextMenu<String>(
+                  tooltip: 'Serviços e recursos',
+                  onSelected: (action) {
+                    if (action == 'services') {
+                      _showMoreMenus();
+                    } else if (action == 'sos') {
+                      _openEmergencySos();
+                    }
+                  },
+                  options: [
+                    const AncoraMenuOption(
+                      value: 'services',
+                      label: 'Serviços do condomínio',
+                      icon: Icons.grid_view_rounded,
+                    ),
+                    if (condoId != null && _hasFeature('EMERGENCY_SOS'))
+                      const AncoraMenuOption(
+                        value: 'sos',
+                        label: 'Acionar alerta SOS',
+                        icon: Icons.emergency_rounded,
+                        isDanger: true,
+                      ),
+                  ],
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(right: 2),
+                  child: UserAvatar(
+                    imageSource: _profile['profileImage']?.toString(),
+                    name: _profile['firstName']?.toString() ?? widget.userName,
+                    radius: 16,
+                    onTap: () => setState(() => _tab = 4),
+                    tooltip: 'Meu perfil',
+                  ),
+                ),
+              ]
+            : [
+                if (condoId != null && _hasFeature('EMERGENCY_SOS'))
+                  IconButton(
+                    tooltip: 'Acionar alerta SOS',
+                    onPressed: _openEmergencySos,
+                    icon: const Icon(
+                      Icons.emergency_rounded,
+                      color: Color(0xFFDC2626),
+                    ),
+                  ),
+                IconButton(
+                  tooltip: 'Serviços do condomínio',
+                  onPressed: _showMoreMenus,
+                  icon: const Icon(Icons.grid_view_rounded),
+                ),
+                IconButton(
+                  tooltip: 'Notificações',
+                  onPressed: _showNotifications,
+                  icon: Badge(
+                    label: Text(unreadCount > 99 ? '99+' : '$unreadCount'),
+                    isLabelVisible: unreadCount > 0,
+                    child: const Icon(Icons.notifications_none_rounded),
+                  ),
+                ),
+                UserAvatar(
+                  imageSource: _profile['profileImage']?.toString(),
+                  name: _profile['firstName']?.toString() ?? widget.userName,
+                  radius: 17,
+                  onTap: () => setState(() => _tab = 4),
+                  tooltip: 'Meu perfil',
+                ),
+              ],
         sidebarFooterExtra: Material(
           type: MaterialType.transparency,
           child: Column(
@@ -768,6 +781,18 @@ class _HomePageState extends State<HomePage> {
                 subtitle:
                     'Vincule-se a um condomínio para conversar com a portaria.',
               );
+      case 4:
+        return UserProfilePage(
+          token: widget.token,
+          userName: widget.userName,
+          userEmail: widget.userEmail,
+          provider: widget.authProvider,
+          onLogout: widget.onLogout,
+          onClose: () => setState(() => _tab = 0),
+          reauthenticateWithGoogle: widget.reauthenticateWithGoogle,
+          refreshWithCredentials: widget.refreshWithCredentials,
+          refreshGoogleSession: widget.refreshGoogleSession,
+        );
       case 5:
         return _condominium != null
             ? CondominiumGalleryView(

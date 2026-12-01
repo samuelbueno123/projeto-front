@@ -333,26 +333,6 @@ class _LoginPageState extends State<LoginPage> {
 
           const SizedBox(height: 24),
 
-          // Rodapé de Segurança
-          Row(
-            children: [
-              const Icon(
-                Icons.lock_outline_rounded,
-                color: Colors.white60,
-                size: 16,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'Autenticação segura via OAuth2 e JWT com criptografia ponta a ponta.',
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.65),
-                    fontSize: 11.5,
-                  ),
-                ),
-              ),
-            ],
-          ),
         ],
       ),
     ).saasFadeIn(duration: 400.ms);
@@ -526,41 +506,6 @@ class _LoginPageState extends State<LoginPage> {
               ).saasScale(duration: 350.ms, curve: Curves.easeOutBack),
 
               const SizedBox(height: 18),
-
-              // Tag Pill
-              Center(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: isDark
-                        ? const Color(0xFF0F172A)
-                        : const Color(0xFFEFF6FF),
-                    borderRadius: BorderRadius.circular(999),
-                    border: Border.all(
-                      color: isDark
-                          ? const Color(0xFF3B82F6)
-                          : const Color(0xFF93C5FD),
-                      width: 1.2,
-                    ),
-                  ),
-                  child: Text(
-                    'ÂNCORA GESTÃO • CONDOMÍNIO INTELIGENTE',
-                    style: TextStyle(
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.6,
-                      color: isDark
-                          ? const Color(0xFF93C5FD)
-                          : const Color(0xFF1D4ED8),
-                    ),
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 14),
 
               // Título
               Text(
@@ -801,73 +746,13 @@ class _LoginPageState extends State<LoginPage> {
 
               const SizedBox(height: 18),
 
-              // Divisor "ou acesse rapidamente"
-              Row(
-                children: [
-                  Expanded(
-                    child: Divider(
-                      color: isDark
-                          ? const Color(0xFF334155)
-                          : const Color(0xFFCBD5E1),
-                      thickness: 1,
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: Text(
-                      'ou acesse com',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: isDark
-                            ? const Color(0xFF94A3B8)
-                            : const Color(0xFF64748B),
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: Divider(
-                      color: isDark
-                          ? const Color(0xFF334155)
-                          : const Color(0xFFCBD5E1),
-                      thickness: 1,
-                    ),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 16),
-
-              // Botão Google (Bloco realçado com contorno evidente)
+              // Mantém somente o botão do Google, sem uma caixa externa.
               IgnorePointer(
                 ignoring: widget.isLoading,
                 child: Opacity(
                   opacity: widget.isLoading ? 0.5 : 1,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? const Color(0xFF0F172A)
-                          : const Color(0xFFF8FAFC),
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: isDark
-                            ? const Color(0xFF475569)
-                            : const Color(0xFFCBD5E1),
-                        width: 1.5,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(
-                            alpha: isDark ? 0.25 : 0.05,
-                          ),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: buildGoogleLoginButton(
-                      onPressed: widget.onGoogleLogin,
-                    ),
+                  child: buildGoogleLoginButton(
+                    onPressed: widget.onGoogleLogin,
                   ),
                 ),
               ),
@@ -909,59 +794,6 @@ class _LoginPageState extends State<LoginPage> {
                 ),
               ),
 
-              const SizedBox(height: 12),
-
-              // Configuração de servidor da API (essencial para testar em dispositivos móveis/LAN)
-              Center(
-                child: InkWell(
-                  onTap: widget.isLoading ? null : _openServerConfigDialog,
-                  borderRadius: BorderRadius.circular(999),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.dns_outlined,
-                          size: 14,
-                          color: isDark
-                              ? const Color(0xFF94A3B8)
-                              : const Color(0xFF64748B),
-                        ),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                            'Servidor: ${ApiConfig.baseUrl}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w600,
-                              color: isDark
-                                  ? const Color(0xFF94A3B8)
-                                  : const Color(0xFF64748B),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          'Alterar',
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w700,
-                            color: isDark
-                                ? const Color(0xFF93C5FD)
-                                : SaaSColors.primary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
             ],
           ),
         ),
@@ -969,6 +801,9 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
+  // The dialog remains available for local network setups, but has no entry
+  // point on the sign-in screen.
+  // ignore: unused_element
   Future<void> _openServerConfigDialog() async {
     final controller = TextEditingController(
       text: ApiConfig.runtimeOverrideBaseUrl ?? ApiConfig.baseUrl,

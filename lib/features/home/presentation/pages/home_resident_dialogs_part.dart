@@ -1,37 +1,6 @@
 part of 'home_page.dart';
 
 extension _HomeResidentDialogsExtension on _HomePageState {
-  Future<void> _openAssistantModal() async {
-    final condoId =
-        _condominium?['id'] as num? ??
-        (_memberships.isNotEmpty
-            ? _memberships.first['condominiumId'] as num?
-            : null);
-    if (condoId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Selecione ou vincule-se a um condomínio para usar o Assistente.',
-          ),
-        ),
-      );
-      return;
-    }
-    if (!_hasFeature('AI_ASSISTANT')) {
-      SaaSFeedback.showWarning(
-        context,
-        'O Assistente IA é exclusivo do plano Enterprise ou assinatura ativa.',
-      );
-      return;
-    }
-    await CondoAssistantSheet.show(
-      context,
-      api: _api,
-      condominiumId: condoId,
-      condominiumName: _condominium?['name']?.toString() ?? 'Condomínio',
-    );
-  }
-
   Future<void> _showNotifications() async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(

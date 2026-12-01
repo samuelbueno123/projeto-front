@@ -295,7 +295,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
         builder: (context) => AlertDialog(
           title: const Text('Alterar senha de acesso'),
           content: SizedBox(
-            width: 400,
+            width: (MediaQuery.sizeOf(context).width - 64).clamp(240.0, 400.0),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [

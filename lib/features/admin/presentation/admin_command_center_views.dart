@@ -226,10 +226,12 @@ class _AdminAuditLogViewState extends State<AdminAuditLogView> {
               _buildSeverityBadge(severity),
             ],
           ),
-          content: SizedBox(
-            width: 580,
-            child: SingleChildScrollView(
-              child: Column(
+          content: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 580),
+            child: SizedBox(
+              width: double.maxFinite,
+              child: SingleChildScrollView(
+                child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _buildDetailRow(
@@ -366,6 +368,7 @@ class _AdminAuditLogViewState extends State<AdminAuditLogView> {
               ),
             ),
           ),
+          ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
@@ -389,11 +392,11 @@ class _AdminAuditLogViewState extends State<AdminAuditLogView> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            width: 160,
+            width: MediaQuery.sizeOf(context).width < 480 ? 110 : 155,
             child: Text(
               label,
               style: TextStyle(
-                fontSize: 12.5,
+                fontSize: 12,
                 fontWeight: FontWeight.w600,
                 color: SaaSColors.muted(context),
               ),
@@ -538,44 +541,33 @@ class _AdminAuditLogViewState extends State<AdminAuditLogView> {
           const SizedBox(height: 16),
 
           // Stats Cards
-          Row(
-            children: [
-              Expanded(
-                child: SaaSMetricCard(
-                  title: 'Total de Registros',
-                  value: '${_stats['total'] ?? _totalElements}',
-                  icon: Icons.history_edu_outlined,
-                  subtitle: 'eventos auditados',
-                ),
+          SaaSMetricGrid(
+            items: [
+              SaaSMetricCard(
+                title: 'Total de Registros',
+                value: '${_stats['total'] ?? _totalElements}',
+                icon: Icons.history_edu_outlined,
+                subtitle: 'eventos auditados',
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: SaaSMetricCard(
-                  title: 'Falhas / Bloqueios',
-                  value: '${(_stats['byOutcome'] as Map?)?['FAILURE'] ?? 0}',
-                  icon: Icons.gpp_bad_outlined,
-                  subtitle: 'acesso negado ou erro',
-                ),
+              SaaSMetricCard(
+                title: 'Falhas / Bloqueios',
+                value: '${(_stats['byOutcome'] as Map?)?['FAILURE'] ?? 0}',
+                icon: Icons.gpp_bad_outlined,
+                subtitle: 'acesso negado ou erro',
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: SaaSMetricCard(
-                  title: 'Operações Admin',
-                  value:
-                      '${(_stats['byCategory'] as Map?)?['ADMIN_OPERATION'] ?? 0}',
-                  icon: Icons.manage_accounts_outlined,
-                  subtitle: 'ações de governança',
-                ),
+              SaaSMetricCard(
+                title: 'Operações Admin',
+                value:
+                    '${(_stats['byCategory'] as Map?)?['ADMIN_OPERATION'] ?? 0}',
+                icon: Icons.manage_accounts_outlined,
+                subtitle: 'ações de governança',
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: SaaSMetricCard(
-                  title: 'Alertas Críticos / Erro',
-                  value:
-                      '${((_stats['bySeverity'] as Map?)?['ERROR'] ?? 0) + ((_stats['bySeverity'] as Map?)?['CRITICAL'] ?? 0)}',
-                  icon: Icons.notification_important_outlined,
-                  subtitle: 'requer atenção',
-                ),
+              SaaSMetricCard(
+                title: 'Alertas Críticos / Erro',
+                value:
+                    '${((_stats['bySeverity'] as Map?)?['ERROR'] ?? 0) + ((_stats['bySeverity'] as Map?)?['CRITICAL'] ?? 0)}',
+                icon: Icons.notification_important_outlined,
+                subtitle: 'requer atenção',
               ),
             ],
           ),
@@ -592,31 +584,48 @@ class _AdminAuditLogViewState extends State<AdminAuditLogView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 8,
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    const Icon(Icons.filter_list, size: 20),
-                    const SizedBox(width: 8),
-                    const Text(
-                      'Filtros de Auditoria',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14,
-                      ),
+                    const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.filter_list, size: 20),
+                        SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            'Filtros de Auditoria',
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                    const Spacer(),
-                    TextButton.icon(
-                      onPressed: _clearFilters,
-                      icon: const Icon(Icons.clear_all, size: 16),
-                      label: const Text('Limpar Filtros'),
-                    ),
-                    const SizedBox(width: 8),
-                    FilledButton.icon(
-                      onPressed: () {
-                        setState(() => _page = 0);
-                        _loadLogs();
-                      },
-                      icon: const Icon(Icons.search, size: 16),
-                      label: const Text('Filtrar'),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        TextButton.icon(
+                          onPressed: _clearFilters,
+                          icon: const Icon(Icons.clear_all, size: 16),
+                          label: const Text('Limpar Filtros'),
+                        ),
+                        FilledButton.icon(
+                          onPressed: () {
+                            setState(() => _page = 0);
+                            _loadLogs();
+                          },
+                          icon: const Icon(Icons.search, size: 16),
+                          label: const Text('Filtrar'),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -999,7 +1008,11 @@ class _AdminAuditLogViewState extends State<AdminAuditLogView> {
                       horizontal: 16,
                       vertical: 12,
                     ),
-                    child: Row(
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
                           'Página ${_page + 1} de $_totalPages ($_totalElements registros)',
@@ -1008,42 +1021,46 @@ class _AdminAuditLogViewState extends State<AdminAuditLogView> {
                             color: SaaSColors.muted(context),
                           ),
                         ),
-                        const Spacer(),
-                        IconButton(
-                          icon: const Icon(Icons.first_page),
-                          onPressed: _page > 0
-                              ? () {
-                                  setState(() => _page = 0);
-                                  _loadLogs();
-                                }
-                              : null,
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.chevron_left),
-                          onPressed: _page > 0
-                              ? () {
-                                  setState(() => _page--);
-                                  _loadLogs();
-                                }
-                              : null,
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.chevron_right),
-                          onPressed: _page < _totalPages - 1
-                              ? () {
-                                  setState(() => _page++);
-                                  _loadLogs();
-                                }
-                              : null,
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.last_page),
-                          onPressed: _page < _totalPages - 1
-                              ? () {
-                                  setState(() => _page = _totalPages - 1);
-                                  _loadLogs();
-                                }
-                              : null,
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              icon: const Icon(Icons.first_page),
+                              onPressed: _page > 0
+                                  ? () {
+                                      setState(() => _page = 0);
+                                      _loadLogs();
+                                    }
+                                  : null,
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.chevron_left),
+                              onPressed: _page > 0
+                                  ? () {
+                                      setState(() => _page--);
+                                      _loadLogs();
+                                    }
+                                  : null,
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.chevron_right),
+                              onPressed: _page < _totalPages - 1
+                                  ? () {
+                                      setState(() => _page++);
+                                      _loadLogs();
+                                    }
+                                  : null,
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.last_page),
+                              onPressed: _page < _totalPages - 1
+                                  ? () {
+                                      setState(() => _page = _totalPages - 1);
+                                      _loadLogs();
+                                    }
+                                  : null,
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -1193,16 +1210,18 @@ class _AdminDiagnosticsViewState extends State<AdminDiagnosticsView> {
           children: [
             Icon(Icons.terminal, color: Color(0xFF2563EB)),
             SizedBox(width: 8),
-            Text('Relatório de Diagnóstico do Sistema'),
+            Expanded(child: Text('Relatório de Diagnóstico do Sistema')),
           ],
         ),
-        content: SizedBox(
-          width: 600,
-          height: 400,
-          child: SingleChildScrollView(
-            child: SelectableText(
-              jsonStr,
-              style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+        content: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 600, maxHeight: 400),
+          child: SizedBox(
+            width: double.maxFinite,
+            child: SingleChildScrollView(
+              child: SelectableText(
+                jsonStr,
+                style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+              ),
             ),
           ),
         ),
@@ -1314,16 +1333,19 @@ class _AdminDiagnosticsViewState extends State<AdminDiagnosticsView> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Text(
-                      isOverallUp
-                          ? 'SISTEMA OPERACIONAL (STATUS UP)'
-                          : 'STATUS DEGRADADO',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: isOverallUp
-                            ? const Color(0xFF047857)
-                            : const Color(0xFFB45309),
+                    Flexible(
+                      child: Text(
+                        isOverallUp
+                            ? 'SISTEMA OPERACIONAL (STATUS UP)'
+                            : 'STATUS DEGRADADO',
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: isOverallUp
+                              ? const Color(0xFF047857)
+                              : const Color(0xFFB45309),
+                        ),
                       ),
                     ),
                   ],
@@ -1368,12 +1390,15 @@ class _AdminDiagnosticsViewState extends State<AdminDiagnosticsView> {
           const SizedBox(height: 16),
 
           // 4 Status Cards
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // 1. Database
-              Expanded(
-                child: Container(
+          LayoutBuilder(
+            builder: (context, box) {
+              final w = box.maxWidth;
+              final cols = w < 560 ? 1 : (w < 1000 ? 2 : 4);
+              final cardWidth = (w - (cols - 1) * 12) / cols;
+              final statusCards = [
+                // 1. Database
+                Container(
+                  width: cardWidth,
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: cardBg,
@@ -1424,12 +1449,10 @@ class _AdminDiagnosticsViewState extends State<AdminDiagnosticsView> {
                     ],
                   ),
                 ),
-              ),
-              const SizedBox(width: 12),
 
-              // 2. JVM Memory
-              Expanded(
-                child: Container(
+                // 2. JVM Memory
+                Container(
+                  width: cardWidth,
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: cardBg,
@@ -1497,12 +1520,10 @@ class _AdminDiagnosticsViewState extends State<AdminDiagnosticsView> {
                     ],
                   ),
                 ),
-              ),
-              const SizedBox(width: 12),
 
-              // 3. Disk Space
-              Expanded(
-                child: Container(
+                // 3. Disk Space
+                Container(
+                  width: cardWidth,
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: cardBg,
@@ -1570,12 +1591,10 @@ class _AdminDiagnosticsViewState extends State<AdminDiagnosticsView> {
                     ],
                   ),
                 ),
-              ),
-              const SizedBox(width: 12),
 
-              // 4. Realtime SSE
-              Expanded(
-                child: Container(
+                // 4. Realtime SSE
+                Container(
+                  width: cardWidth,
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: cardBg,
@@ -1628,8 +1647,13 @@ class _AdminDiagnosticsViewState extends State<AdminDiagnosticsView> {
                     ],
                   ),
                 ),
-              ),
-            ],
+              ];
+              return Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: statusCards,
+              );
+            },
           ),
           const SizedBox(height: 16),
 
@@ -1648,17 +1672,22 @@ class _AdminDiagnosticsViewState extends State<AdminDiagnosticsView> {
                   children: [
                     Icon(Icons.speed, size: 20, color: Color(0xFF2563EB)),
                     SizedBox(width: 8),
-                    Text(
-                      'Métricas Operacionais em Tempo Real',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 15,
+                    Expanded(
+                      child: Text(
+                        'Métricas Operacionais em Tempo Real',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 15,
+                        ),
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 14),
-                Row(
+                Wrap(
+                  spacing: 16,
+                  runSpacing: 14,
+                  alignment: WrapAlignment.spaceAround,
                   children: [
                     _buildMetricStat(
                       'Logins Sucesso',
@@ -1728,16 +1757,19 @@ class _AdminDiagnosticsViewState extends State<AdminDiagnosticsView> {
                       color: Color(0xFF7C3AED),
                     ),
                     const SizedBox(width: 8),
-                    const Text(
-                      'Caches do Spring Framework (In-Memory Acceleration)',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 15,
+                    const Expanded(
+                      child: Text(
+                        'Caches do Spring Framework',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 15,
+                        ),
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    const Spacer(),
+                    const SizedBox(width: 8),
                     Text(
-                      '${caches.length} caches registrados',
+                      '${caches.length} caches',
                       style: TextStyle(
                         fontSize: 12,
                         color: SaaSColors.muted(context),
@@ -1843,7 +1875,8 @@ class _AdminDiagnosticsViewState extends State<AdminDiagnosticsView> {
     IconData icon,
     Color color,
   ) {
-    return Expanded(
+    return SizedBox(
+      width: 110,
       child: Column(
         children: [
           Icon(icon, color: color, size: 22),
@@ -2022,7 +2055,9 @@ class _AdminPermissionsViewState extends State<AdminPermissionsView> {
               }
 
               return SizedBox(
-                width: 248,
+                width: MediaQuery.sizeOf(context).width < 560
+                    ? double.infinity
+                    : 248,
                 child: Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
@@ -2174,7 +2209,9 @@ class _AdminPermissionsViewState extends State<AdminPermissionsView> {
                 final features = (planMap['features'] as List?) ?? [];
 
                 return Container(
-                  width: 320,
+                  width: MediaQuery.sizeOf(context).width < 560
+                      ? double.infinity
+                      : 320,
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: cardBg,

@@ -234,7 +234,7 @@ class _CommonAreaBookingDialogState extends State<CommonAreaBookingDialog> {
         ],
       ),
       content: SizedBox(
-        width: 540,
+        width: (MediaQuery.sizeOf(context).width - 64).clamp(240.0, 540.0),
         child: _loadingAreas
             ? const Padding(
                 padding: EdgeInsets.all(24),
@@ -248,6 +248,7 @@ class _CommonAreaBookingDialogState extends State<CommonAreaBookingDialog> {
                     'Nenhuma área comum ativa encontrada neste condomínio.',
               )
             : SingleChildScrollView(
+                padding: const EdgeInsets.only(top: 6),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
@@ -400,83 +401,93 @@ class _CommonAreaBookingDialogState extends State<CommonAreaBookingDialog> {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: [
-                          _timeSlotChip(
-                            label: 'Manhã (09h-13h)',
-                            isSelected:
-                                _startTime.hour == 9 && _durationHours == 4,
-                            onTap: () => _selectTimeSlot(9, 4),
-                          ),
-                          const SizedBox(width: 8),
-                          _timeSlotChip(
-                            label: 'Tarde (14h-18h)',
-                            isSelected:
-                                _startTime.hour == 14 && _durationHours == 4,
-                            onTap: () => _selectTimeSlot(14, 4),
-                          ),
-                          const SizedBox(width: 8),
-                          _timeSlotChip(
-                            label: 'Noite (18h-22h)',
-                            isSelected:
-                                _startTime.hour == 18 && _durationHours == 4,
-                            onTap: () => _selectTimeSlot(18, 4),
-                          ),
-                          const SizedBox(width: 8),
-                          _timeSlotChip(
-                            label: 'Integral (10h-20h)',
-                            isSelected:
-                                _startTime.hour == 10 && _durationHours == 10,
-                            onTap: () => _selectTimeSlot(10, 10),
-                          ),
-                        ],
-                      ),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        _timeSlotChip(
+                          label: 'Manhã (09h-13h)',
+                          isSelected:
+                              _startTime.hour == 9 && _durationHours == 4,
+                          onTap: () => _selectTimeSlot(9, 4),
+                        ),
+                        _timeSlotChip(
+                          label: 'Tarde (14h-18h)',
+                          isSelected:
+                              _startTime.hour == 14 && _durationHours == 4,
+                          onTap: () => _selectTimeSlot(14, 4),
+                        ),
+                        _timeSlotChip(
+                          label: 'Noite (18h-22h)',
+                          isSelected:
+                              _startTime.hour == 18 && _durationHours == 4,
+                          onTap: () => _selectTimeSlot(18, 4),
+                        ),
+                        _timeSlotChip(
+                          label: 'Integral (10h-20h)',
+                          isSelected:
+                              _startTime.hour == 10 && _durationHours == 10,
+                          onTap: () => _selectTimeSlot(10, 10),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 12),
 
                     // Horário e Duração customizados
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            icon: const Icon(Icons.access_time, size: 18),
-                            label: Text(
-                              'Início: ${timeFormat.format(_startDateTime)}',
-                            ),
-                            onPressed: () async {
-                              final t = await showTimePicker(
-                                context: context,
-                                initialTime: _startTime,
-                              );
-                              if (t != null) {
-                                setState(() => _startTime = t);
-                                _checkAvailability();
-                              }
-                            },
+                    LayoutBuilder(
+                      builder: (context, box) {
+                        final timeButton = OutlinedButton.icon(
+                          icon: const Icon(Icons.access_time, size: 18),
+                          label: Text(
+                            'Início: ${timeFormat.format(_startDateTime)}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: AncoraDropdown<int>(
-                            value: _durationHours,
-                            hint: 'Duração',
-                            prefixIcon: Icons.hourglass_top_rounded,
-                            items: const [
-                              AncoraMenuOption(value: 2, label: '2 horas'),
-                              AncoraMenuOption(value: 4, label: '4 horas'),
-                              AncoraMenuOption(value: 6, label: '6 horas'),
-                              AncoraMenuOption(value: 8, label: '8 horas'),
-                              AncoraMenuOption(value: 10, label: '10 horas'),
-                            ],
-                            onChanged: (value) {
-                              setState(() => _durationHours = value);
+                          onPressed: () async {
+                            final t = await showTimePicker(
+                              context: context,
+                              initialTime: _startTime,
+                            );
+                            if (t != null) {
+                              setState(() => _startTime = t);
                               _checkAvailability();
-                            },
-                          ),
-                        ),
-                      ],
+                            }
+                          },
+                        );
+                        final durationDropdown = AncoraDropdown<int>(
+                          value: _durationHours,
+                          hint: 'Duração',
+                          prefixIcon: Icons.hourglass_top_rounded,
+                          items: const [
+                            AncoraMenuOption(value: 2, label: '2 horas'),
+                            AncoraMenuOption(value: 4, label: '4 horas'),
+                            AncoraMenuOption(value: 6, label: '6 horas'),
+                            AncoraMenuOption(value: 8, label: '8 horas'),
+                            AncoraMenuOption(value: 10, label: '10 horas'),
+                          ],
+                          onChanged: (value) {
+                            setState(() => _durationHours = value);
+                            _checkAvailability();
+                          },
+                        );
+                        if (box.maxWidth < 340) {
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              timeButton,
+                              const SizedBox(height: 10),
+                              durationDropdown,
+                            ],
+                          );
+                        }
+                        return Row(
+                          children: [
+                            Expanded(child: timeButton),
+                            const SizedBox(width: 10),
+                            Expanded(child: durationDropdown),
+                          ],
+                        );
+                      },
                     ),
                     const SizedBox(height: 14),
 

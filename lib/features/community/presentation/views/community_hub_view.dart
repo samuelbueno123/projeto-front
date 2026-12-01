@@ -34,6 +34,35 @@ class CommunityHubView extends StatefulWidget {
   State<CommunityHubView> createState() => _CommunityHubViewState();
 }
 
+class _CommunityActionScaffold extends StatelessWidget {
+  const _CommunityActionScaffold({
+    required this.body,
+    required this.label,
+    required this.icon,
+    required this.onPressed,
+  });
+
+  final Widget body;
+  final String label;
+  final IconData icon;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: Colors.transparent,
+    body: body,
+    floatingActionButton: onPressed == null
+        ? null
+        : FloatingActionButton.extended(
+            backgroundColor: const Color(0xFF2563EB),
+            foregroundColor: Colors.white,
+            icon: Icon(icon),
+            label: Text(label),
+            onPressed: onPressed,
+          ),
+  );
+}
+
 class _CommunityHubViewState extends State<CommunityHubView>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
@@ -218,7 +247,11 @@ class _CommunityHubViewState extends State<CommunityHubView>
                 : SaaSColors.primary,
             indicatorWeight: 3,
             tabs: [
-              _buildCategoryTab(0, Icons.report_problem_outlined, 'Ocorrências'),
+              _buildCategoryTab(
+                0,
+                Icons.report_problem_outlined,
+                'Ocorrências',
+              ),
               _buildCategoryTab(1, Icons.badge_outlined, 'Visitantes'),
               _buildCategoryTab(2, Icons.how_to_vote_outlined, 'Votações'),
               _buildCategoryTab(3, Icons.storefront_outlined, 'Classificados'),
@@ -226,14 +259,34 @@ class _CommunityHubViewState extends State<CommunityHubView>
               _buildCategoryTab(5, Icons.pets_outlined, 'Pets'),
               _buildCategoryTab(6, Icons.local_shipping_outlined, 'Mudanças'),
               _buildCategoryTab(7, Icons.menu_book_outlined, 'Documentos'),
-              _buildCategoryTab(8, Icons.gavel_outlined, 'Notificações & Multas'),
+              _buildCategoryTab(
+                8,
+                Icons.gavel_outlined,
+                'Notificações & Multas',
+              ),
               _buildCategoryTab(9, Icons.lock_clock_outlined, 'Lockers'),
               _buildCategoryTab(10, Icons.people_outline_rounded, 'Convidados'),
-              _buildCategoryTab(11, Icons.build_circle_outlined, 'Manutenção & O.S.'),
+              _buildCategoryTab(
+                11,
+                Icons.build_circle_outlined,
+                'Manutenção & O.S.',
+              ),
               _buildCategoryTab(12, Icons.groups_outlined, 'Assembleias'),
-              _buildCategoryTab(13, Icons.account_balance_wallet_outlined, 'Financeiro'),
-              _buildCategoryTab(14, Icons.find_in_page_outlined, 'Achados e Perdidos'),
-              _buildCategoryTab(15, Icons.analytics_outlined, 'Relatórios & KPIs'),
+              _buildCategoryTab(
+                13,
+                Icons.account_balance_wallet_outlined,
+                'Financeiro',
+              ),
+              _buildCategoryTab(
+                14,
+                Icons.find_in_page_outlined,
+                'Achados e Perdidos',
+              ),
+              _buildCategoryTab(
+                15,
+                Icons.analytics_outlined,
+                'Relatórios & KPIs',
+              ),
             ],
           ),
         ),
@@ -433,7 +486,11 @@ class _CommunityHubViewState extends State<CommunityHubView>
           Icon(icon, size: 20),
           if (locked) ...[
             const SizedBox(width: 4),
-            const Icon(Icons.lock_outline_rounded, size: 13, color: Color(0xFFF59E0B)),
+            const Icon(
+              Icons.lock_outline_rounded,
+              size: 13,
+              color: Color(0xFFF59E0B),
+            ),
           ],
         ],
       ),

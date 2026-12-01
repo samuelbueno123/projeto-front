@@ -736,23 +736,35 @@ class _AncoraDonutChartState extends State<AncoraDonutChart> {
                   ],
                 ),
               ),
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    widget.centerValue,
-                    style: TextStyle(
-                      fontSize: compact ? 15 : 18,
-                      fontWeight: FontWeight.w800,
-                      color: tokens.textPrimary,
-                      fontFeatures: const [FontFeature.tabularFigures()],
+              SizedBox(
+                width: compact ? 64 : 96,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        widget.centerValue,
+                        style: TextStyle(
+                          fontSize: compact ? 15 : 18,
+                          fontWeight: FontWeight.w800,
+                          color: tokens.textPrimary,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
                     ),
-                  ),
-                  Text(
-                    widget.centerLabel,
-                    style: TextStyle(fontSize: 10.5, color: tokens.textMuted),
-                  ),
-                ],
+                    Text(
+                      widget.centerLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: compact ? 9.5 : 10.5,
+                        color: tokens.textMuted,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),

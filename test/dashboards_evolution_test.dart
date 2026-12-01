@@ -31,7 +31,6 @@ const List<String> _testAllFeatures = [
   'SMART_LOCKERS',
   'CONCIERGE_OPERATIONS',
   'EMERGENCY_SOS',
-  'AI_ASSISTANT',
 ];
 
 void main() {

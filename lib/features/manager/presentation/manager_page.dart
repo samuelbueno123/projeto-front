@@ -16,7 +16,6 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/ancora_charts.dart';
 import '../../../core/widgets/enter_search_field.dart';
 import '../../../core/widgets/command_palette.dart';
-import '../../../core/widgets/condo_assistant_sheet.dart';
 import '../../../core/widgets/custom_menus.dart';
 import '../../../core/widgets/emergency_sos_banner.dart';
 import '../../../core/widgets/full_screen_image_viewer.dart';
@@ -584,24 +583,6 @@ class _ManagerPageState extends State<ManagerPage> {
       _communityTabIndex = initialIndex;
       _navIndex = 3;
     });
-  }
-
-  Future<void> _openCondoAssistant() async {
-    final condoId = _selected;
-    if (condoId == null) return;
-    if (!_hasFeature('AI_ASSISTANT')) {
-      SaaSFeedback.showWarning(
-        context,
-        'O Assistente IA requer o plano Enterprise ou assinatura ativa.',
-      );
-      return;
-    }
-    await CondoAssistantSheet.show(
-      context,
-      api: _api,
-      condominiumId: condoId,
-      condominiumName: _selectedCondoName(),
-    );
   }
 
   Future<void> _openPlanManagerDialog() async {
@@ -1289,47 +1270,6 @@ Emitido via Âncora Gestão
   double _doubleStat(String key, [double fallback = 0.0]) {
     final val = _summaryMap[key];
     return val is num ? val.toDouble() : fallback;
-  }
-
-  String _buildAiMonitorSummary() {
-    final overdueMaint = _intStat('overdueMaintenanceCount');
-    final openMaint = _intStat(
-      'openMaintenanceCount',
-      _maintenanceOrders
-          .where((o) => o['status'] == 'OPEN' || o['status'] == 'IN_PROGRESS')
-          .length,
-    );
-    final pendingAssemblies = _intStat('pendingAssembliesCount');
-    final openTickets = _intStat(
-      'openTicketsCount',
-      _tickets
-          .where((t) => t['status'] == 'OPEN' || t['status'] == 'IN_PROGRESS')
-          .length,
-    );
-    final parts = <String>[];
-    if (overdueMaint > 0) {
-      parts.add(
-        '$overdueMaint ${overdueMaint == 1 ? 'manutenção atrasada' : 'manutenções atrasadas'}',
-      );
-    } else if (openMaint > 0) {
-      parts.add(
-        '$openMaint ${openMaint == 1 ? 'manutenção aberta' : 'manutenções abertas'}',
-      );
-    }
-    if (pendingAssemblies > 0) {
-      parts.add(
-        '$pendingAssemblies ${pendingAssemblies == 1 ? 'assembleia pendente' : 'assembleias pendentes'}',
-      );
-    }
-    if (openTickets > 0) {
-      parts.add(
-        '$openTickets ${openTickets == 1 ? 'chamado aberto' : 'chamados abertos'}',
-      );
-    }
-    if (parts.isEmpty) {
-      return 'Operação regular • Nenhuma pendência crítica';
-    }
-    return parts.join(' • ');
   }
 
   Future<void> _openNewMaintenanceDialog() async {

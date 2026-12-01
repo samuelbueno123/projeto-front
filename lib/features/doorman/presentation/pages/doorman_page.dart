@@ -78,7 +78,6 @@ class _DoormanPageState extends State<DoormanPage>
   List<Map<String, dynamic>> _packages = [];
   List<Map<String, dynamic>> _visitors = [];
   List<Map<String, dynamic>> _conversations = [];
-  List<Map<String, dynamic>> _shiftLogs = [];
   Map<String, dynamic> _profile = {};
   bool _loadingCondominiums = true;
   bool _loadingPackages = true;
@@ -304,7 +303,6 @@ class _DoormanPageState extends State<DoormanPage>
           _packages = [];
           _visitors = [];
           _conversations = [];
-          _shiftLogs = [];
         });
       }
       return;
@@ -321,16 +319,14 @@ class _DoormanPageState extends State<DoormanPage>
         _safeGet('/packages?condominiumId=$condoId&page=0&size=100&sort=id,desc'),
         _safeGet('/condominiums/$condoId/visitors'),
         _safeGet('/condominiums/$condoId/doorman-chat/conversations'),
-        _safeGet('/condominiums/$condoId/shift-logs'),
         _safeGet('/condominiums/$condoId/subscription'),
       ]);
 
       final packages = _extractList(responses[0]);
       final visitors = _extractList(responses[1]);
       final conversations = _extractList(responses[2]);
-      final shiftLogs = _extractList(responses[3]);
-      final subMap = responses[4] is Map<String, dynamic>
-          ? Map<String, dynamic>.from(responses[4] as Map)
+      final subMap = responses[3] is Map<String, dynamic>
+          ? Map<String, dynamic>.from(responses[3] as Map)
           : null;
 
       if (mounted) {
@@ -338,7 +334,6 @@ class _DoormanPageState extends State<DoormanPage>
           _packages = packages;
           _visitors = visitors;
           _conversations = conversations;
-          _shiftLogs = shiftLogs;
           _subscription = subMap;
           _loadingPackages = false;
         });
@@ -414,7 +409,7 @@ class _DoormanPageState extends State<DoormanPage>
             ],
           ),
           content: SizedBox(
-            width: 420,
+            width: (MediaQuery.sizeOf(context).width - 64).clamp(240.0, 420.0),
             child: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -687,25 +682,6 @@ class _DoormanPageState extends State<DoormanPage>
     _ => Icons.dashboard_outlined,
   };
 
-  String get _shiftLabel {
-    if (_shiftLogs.isNotEmpty) {
-      final latest = _shiftLogs.first;
-      final period = latest['shiftPeriod']?.toString() ?? latest['shiftType']?.toString();
-      if (period != null && period.trim().isNotEmpty) {
-        return switch (period.toUpperCase()) {
-          'DAY' || 'MORNING' || 'DIURNO' => 'Turno Dia',
-          'AFTERNOON' || 'TARDE' => 'Turno Tarde',
-          'NIGHT' || 'NOTURNO' => 'Turno Noite',
-          _ => period,
-        };
-      }
-    }
-    final hour = DateTime.now().hour;
-    if (hour >= 6 && hour < 14) return 'Turno Dia';
-    if (hour >= 14 && hour < 22) return 'Turno Tarde';
-    return 'Turno Noite';
-  }
-
   Future<void> _quickReleaseVisitor() async {
     final condoId = _selectedCondominium?['id'] as num?;
     if (condoId == null) return;
@@ -830,12 +806,12 @@ class _DoormanPageState extends State<DoormanPage>
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final tokens = AncoraThemeTokens.of(context);
     final condoName =
-        _selectedCondominium?['name']?.toString() ?? 'Central da Portaria';
+        _selectedCondominium?['name']?.toString() ?? 'Condomínio';
     final condoImg = _selectedCondominium?['imageUrl']?.toString();
     final condoIdNum = _selectedCondominium?['id'] as num?;
     final firstName = firstNameOf(
       _profile['firstName']?.toString() ?? widget.userName,
-      fallback: 'Portaria',
+      fallback: 'Porteiro',
     );
     final visiblePackages = _packages
         .where((item) => recordMatchesQuery(item, _query))
@@ -895,26 +871,26 @@ class _DoormanPageState extends State<DoormanPage>
         icon: Icons.inventory_2_outlined,
         badgeCount: pendingPackagesCount,
         showInBottomNav: true,
-        section: 'Portaria',
+        section: 'Rotina',
       ),
       const AncoraNavDestination(
         id: 'visitors',
         label: 'Visitantes',
         icon: Icons.badge_outlined,
         showInBottomNav: true,
-        section: 'Portaria',
+        section: 'Rotina',
       ),
       const AncoraNavDestination(
         id: 'plates',
         label: 'Consulta de Placas',
         icon: Icons.directions_car_outlined,
-        section: 'Portaria',
+        section: 'Rotina',
       ),
       const AncoraNavDestination(
         id: 'guests',
         label: 'Eventos & Convidados',
         icon: Icons.people_outline_rounded,
-        section: 'Portaria',
+        section: 'Rotina',
       ),
       const AncoraNavDestination(
         id: 'units',
@@ -1106,8 +1082,7 @@ class _DoormanPageState extends State<DoormanPage>
       actions: commandActions,
       child: AncoraNavigationShell(
         title: 'Âncora Gestão',
-        subtitle: 'Portaria • $condoName',
-        topBarTitleOverride: '$condoName • $_shiftLabel',
+        subtitle: condoName,
         brandIcon: Icons.shield_outlined,
         destinations: destinations,
         selectedIndex: _navIndex,
@@ -1172,7 +1147,7 @@ class _DoormanPageState extends State<DoormanPage>
                               ),
                             ),
                             Text(
-                              'Portaria Central • $_shiftLabel',
+                              'Condomínio',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -1249,7 +1224,7 @@ class _DoormanPageState extends State<DoormanPage>
                           ),
                         ),
                         Text(
-                          _shiftLabel,
+                        'Porteiro',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -1392,12 +1367,7 @@ class _DoormanPageState extends State<DoormanPage>
                   ),
                 ),
               ],
-        body: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1300),
-            child: mainContent,
-          ),
-        ),
+        body: SizedBox.expand(child: mainContent),
       ),
     );
   }

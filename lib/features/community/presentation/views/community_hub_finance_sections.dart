@@ -982,7 +982,9 @@ class _FinancialSubViewState extends State<_FinancialSubView> {
     );
 
     final descText = desc.text.trim();
-    final parsedAmount = double.tryParse(amount.text.replaceAll(',', '.').trim());
+    final parsedAmount = double.tryParse(
+      amount.text.replaceAll(',', '.').trim(),
+    );
     final supplierText = supplier.text.trim();
     final docText = docNumber.text.trim();
     desc.dispose();
@@ -993,7 +995,10 @@ class _FinancialSubViewState extends State<_FinancialSubView> {
     if (ok == true) {
       if (parsedAmount == null) {
         if (mounted) {
-          SaaSFeedback.showWarning(context, 'Informe um valor válido para a despesa.');
+          SaaSFeedback.showWarning(
+            context,
+            'Informe um valor válido para a despesa.',
+          );
         }
         return;
       }
@@ -1109,8 +1114,11 @@ class _FinancialSubViewState extends State<_FinancialSubView> {
                             ],
                           ),
                           const SizedBox(height: 20),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 4,
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
                               const Text(
                                 'Histórico de Despesas do Condomínio',
@@ -1166,7 +1174,9 @@ class _FinancialSubViewState extends State<_FinancialSubView> {
                             color: SaaSColors.surface(isDark),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14),
-                              side: BorderSide(color: SaaSColors.border(isDark)),
+                              side: BorderSide(
+                                color: SaaSColors.border(isDark),
+                              ),
                             ),
                             child: ListTile(
                               contentPadding: const EdgeInsets.symmetric(
@@ -1178,7 +1188,9 @@ class _FinancialSubViewState extends State<_FinancialSubView> {
                                     (isPaid
                                             ? SaaSColors.success
                                             : SaaSColors.warning)
-                                        .withValues(alpha: isDark ? 0.20 : 0.14),
+                                        .withValues(
+                                          alpha: isDark ? 0.20 : 0.14,
+                                        ),
                                 child: Icon(
                                   isPaid
                                       ? Icons.check_circle_outline
@@ -1530,88 +1542,88 @@ class _LostFoundSubViewState extends State<_LostFoundSubView> {
     }
     try {
       await showDialog<void>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (c, setD) => AlertDialog(
-          title: Text('Mensagens: ${item['title'] ?? 'Achados e Perdidos'}'),
-          content: SizedBox(
-            width: 460,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (messages.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.all(16),
-                    child: Text(
-                      'Nenhuma mensagem enviada ainda. Combine a devolução por aqui!',
-                    ),
-                  )
-                else
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxHeight: 240),
-                    child: ListView.separated(
-                      shrinkWrap: true,
-                      itemCount: messages.length,
-                      separatorBuilder: (_, __) => const Divider(height: 10),
-                      itemBuilder: (_, i) {
-                        final m = messages[i];
-                        return ListTile(
-                          dense: true,
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(
-                            '${m['senderName'] ?? 'Morador'} (${m['unitLabel'] ?? ''})',
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 12.5,
+        context: context,
+        builder: (ctx) => StatefulBuilder(
+          builder: (c, setD) => AlertDialog(
+            title: Text('Mensagens: ${item['title'] ?? 'Achados e Perdidos'}'),
+            content: SizedBox(
+              width: 460,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (messages.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.all(16),
+                      child: Text(
+                        'Nenhuma mensagem enviada ainda. Combine a devolução por aqui!',
+                      ),
+                    )
+                  else
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxHeight: 240),
+                      child: ListView.separated(
+                        shrinkWrap: true,
+                        itemCount: messages.length,
+                        separatorBuilder: (_, __) => const Divider(height: 10),
+                        itemBuilder: (_, i) {
+                          final m = messages[i];
+                          return ListTile(
+                            dense: true,
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(
+                              '${m['senderName'] ?? 'Morador'} (${m['unitLabel'] ?? ''})',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12.5,
+                              ),
                             ),
-                          ),
-                          subtitle: Text(m['message'] ?? ''),
-                        );
-                      },
-                    ),
-                  ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: msgCtrl,
-                        decoration: const InputDecoration(
-                          labelText: 'Enviar mensagem aos envolvidos...',
-                        ),
+                            subtitle: Text(m['message'] ?? ''),
+                          );
+                        },
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    IconButton.filled(
-                      icon: const Icon(Icons.send_rounded, size: 18),
-                      onPressed: () async {
-                        if (msgCtrl.text.trim().isEmpty) return;
-                        await widget.api.addLostFoundMessage(
-                          item['id'],
-                          message: msgCtrl.text.trim(),
-                        );
-                        msgCtrl.clear();
-                        messages = await widget.api.listLostFoundMessages(
-                          item['id'],
-                        );
-                        setD(() {});
-                        _load();
-                      },
-                    ),
-                  ],
-                ),
-              ],
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: msgCtrl,
+                          decoration: const InputDecoration(
+                            labelText: 'Enviar mensagem aos envolvidos...',
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      IconButton.filled(
+                        icon: const Icon(Icons.send_rounded, size: 18),
+                        onPressed: () async {
+                          if (msgCtrl.text.trim().isEmpty) return;
+                          await widget.api.addLostFoundMessage(
+                            item['id'],
+                            message: msgCtrl.text.trim(),
+                          );
+                          msgCtrl.clear();
+                          messages = await widget.api.listLostFoundMessages(
+                            item['id'],
+                          );
+                          setD(() {});
+                          _load();
+                        },
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(c),
+                child: const Text('Fechar'),
+              ),
+            ],
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(c),
-              child: const Text('Fechar'),
-            ),
-          ],
         ),
-      ),
-    );
+      );
     } finally {
       msgCtrl.dispose();
     }
@@ -1619,191 +1631,193 @@ class _LostFoundSubViewState extends State<_LostFoundSubView> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Achados e Perdidos (${_items.length})',
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
+    return _CommunityActionScaffold(
+      label: 'Novo Registro',
+      icon: Icons.add_rounded,
+      onPressed: _openCreateDialog,
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Achados e Perdidos (${_items.length})',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
                 ),
-              ),
-              FilledButton.icon(
-                icon: const Icon(Icons.add, size: 18),
-                label: const Text('Novo Registro'),
-                onPressed: _openCreateDialog,
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Expanded(
-            child: _loading
-                ? const Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(32),
-                      child: SaaSLoadingState(
-                        message: 'Carregando achados e perdidos...',
-                      ),
-                    ),
-                  )
-                : _items.isEmpty
-                ? const SaaSEmptyState(
-                    icon: Icons.search_off_rounded,
-                    title: 'Nenhum item registrado',
-                    subtitle:
-                        'Não há objetos perdidos ou encontrados registrados no momento.',
-                  )
-                : ListView.separated(
-                    itemCount: _items.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 8),
-                    itemBuilder: (context, idx) {
-                      final it = _items[idx];
-                      final isDark =
-                          Theme.of(context).brightness == Brightness.dark;
-                      final isFound = it['type'] == 'FOUND';
-                      final status = it['status']?.toString() ?? 'OPEN';
-                      final isOpen = status == 'OPEN' || status == 'CLAIMED';
-                      return Card(
-                        elevation: 0,
-                        color: SaaSColors.surface(isDark),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          side: BorderSide(color: SaaSColors.border(isDark)),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Expanded(
+              child: _loading
+                  ? const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(32),
+                        child: SaaSLoadingState(
+                          message: 'Carregando achados e perdidos...',
                         ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(14),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Chip(
-                                    visualDensity: VisualDensity.compact,
-                                    label: Text(
-                                      isFound ? 'ACHADO' : 'PERDIDO',
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.bold,
-                                        color: isFound
-                                            ? (isDark
-                                                  ? const Color(0xFF34D399)
-                                                  : const Color(0xFF15803D))
-                                            : (isDark
-                                                  ? const Color(0xFFFBBF24)
-                                                  : const Color(0xFFB45309)),
-                                      ),
-                                    ),
-                                    backgroundColor:
-                                        (isFound
-                                                ? SaaSColors.success
-                                                : SaaSColors.warning)
-                                            .withValues(
-                                              alpha: isDark ? 0.20 : 0.14,
-                                            ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  if (it['category'] != null)
+                      ),
+                    )
+                  : _items.isEmpty
+                  ? const SaaSEmptyState(
+                      icon: Icons.search_off_rounded,
+                      title: 'Nenhum item registrado',
+                      subtitle:
+                          'Não há objetos perdidos ou encontrados registrados no momento.',
+                    )
+                  : ListView.separated(
+                      itemCount: _items.length,
+                      separatorBuilder: (_, __) => const SizedBox(height: 8),
+                      itemBuilder: (context, idx) {
+                        final it = _items[idx];
+                        final isDark =
+                            Theme.of(context).brightness == Brightness.dark;
+                        final isFound = it['type'] == 'FOUND';
+                        final status = it['status']?.toString() ?? 'OPEN';
+                        final isOpen = status == 'OPEN' || status == 'CLAIMED';
+                        return Card(
+                          elevation: 0,
+                          color: SaaSColors.surface(isDark),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            side: BorderSide(color: SaaSColors.border(isDark)),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(14),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
                                     Chip(
                                       visualDensity: VisualDensity.compact,
                                       label: Text(
-                                        it['category'].toString(),
-                                        style: const TextStyle(fontSize: 11),
+                                        isFound ? 'ACHADO' : 'PERDIDO',
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.bold,
+                                          color: isFound
+                                              ? (isDark
+                                                    ? const Color(0xFF34D399)
+                                                    : const Color(0xFF15803D))
+                                              : (isDark
+                                                    ? const Color(0xFFFBBF24)
+                                                    : const Color(0xFFB45309)),
+                                        ),
                                       ),
+                                      backgroundColor:
+                                          (isFound
+                                                  ? SaaSColors.success
+                                                  : SaaSColors.warning)
+                                              .withValues(
+                                                alpha: isDark ? 0.20 : 0.14,
+                                              ),
                                     ),
-                                  const Spacer(),
-                                  Text(
-                                    status,
-                                    style: const TextStyle(
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.bold,
-                                      color: Color(0xFF64748B),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                it['title'] ?? '',
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 15,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                it['description'] ?? '',
-                                style: const TextStyle(
-                                  color: Color(0xFF475569),
-                                  fontSize: 13,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                'Local: ${it['location'] ?? 'Portaria'} • Publicado por: ${it['reportedByName'] ?? 'Morador'}',
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: Color(0xFF2563EB),
-                                ),
-                              ),
-                              const SizedBox(height: 10),
-                              Wrap(
-                                spacing: 8,
-                                children: [
-                                  OutlinedButton.icon(
-                                    icon: const Icon(
-                                      Icons.forum_outlined,
-                                      size: 16,
-                                    ),
-                                    label: Text(
-                                      'Mensagens (${it['messageCount'] ?? 0})',
-                                    ),
-                                    onPressed: () => _openMessagesDialog(it),
-                                  ),
-                                  if (isOpen) ...[
-                                    FilledButton.tonalIcon(
-                                      icon: const Icon(
-                                        Icons.pan_tool_alt_outlined,
-                                        size: 16,
+                                    const SizedBox(width: 8),
+                                    if (it['category'] != null)
+                                      Chip(
+                                        visualDensity: VisualDensity.compact,
+                                        label: Text(
+                                          it['category'].toString(),
+                                          style: const TextStyle(fontSize: 11),
+                                        ),
                                       ),
-                                      label: const Text('Reivindicar'),
-                                      onPressed: () async {
-                                        await widget.api.claimLostFound(
-                                          it['id'],
-                                        );
-                                        _load();
-                                      },
-                                    ),
-                                    TextButton.icon(
-                                      icon: const Icon(
-                                        Icons.check_circle_outline,
-                                        size: 16,
+                                    const Spacer(),
+                                    Text(
+                                      status,
+                                      style: const TextStyle(
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.bold,
+                                        color: Color(0xFF64748B),
                                       ),
-                                      label: const Text('Encerrar Publicação'),
-                                      onPressed: () async {
-                                        await widget.api.closeLostFound(
-                                          it['id'],
-                                          resolutionNotes:
-                                              'Encerrado pelo responsável',
-                                        );
-                                        _load();
-                                      },
                                     ),
                                   ],
-                                ],
-                              ),
-                            ],
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  it['title'] ?? '',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 15,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  it['description'] ?? '',
+                                  style: const TextStyle(
+                                    color: Color(0xFF475569),
+                                    fontSize: 13,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  'Local: ${it['location'] ?? 'Portaria'} • Publicado por: ${it['reportedByName'] ?? 'Morador'}',
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: Color(0xFF2563EB),
+                                  ),
+                                ),
+                                const SizedBox(height: 10),
+                                Wrap(
+                                  spacing: 8,
+                                  children: [
+                                    OutlinedButton.icon(
+                                      icon: const Icon(
+                                        Icons.forum_outlined,
+                                        size: 16,
+                                      ),
+                                      label: Text(
+                                        'Mensagens (${it['messageCount'] ?? 0})',
+                                      ),
+                                      onPressed: () => _openMessagesDialog(it),
+                                    ),
+                                    if (isOpen) ...[
+                                      FilledButton.tonalIcon(
+                                        icon: const Icon(
+                                          Icons.pan_tool_alt_outlined,
+                                          size: 16,
+                                        ),
+                                        label: const Text('Reivindicar'),
+                                        onPressed: () async {
+                                          await widget.api.claimLostFound(
+                                            it['id'],
+                                          );
+                                          _load();
+                                        },
+                                      ),
+                                      TextButton.icon(
+                                        icon: const Icon(
+                                          Icons.check_circle_outline,
+                                          size: 16,
+                                        ),
+                                        label: const Text(
+                                          'Encerrar Publicação',
+                                        ),
+                                        onPressed: () async {
+                                          await widget.api.closeLostFound(
+                                            it['id'],
+                                            resolutionNotes:
+                                                'Encerrado pelo responsável',
+                                          );
+                                          _load();
+                                        },
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                      );
-                    },
-                  ),
-          ),
-        ],
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }

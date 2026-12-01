@@ -101,29 +101,27 @@ class _DoormanPlateCheckViewState extends State<DoormanPlateCheckView> {
             ],
           ),
           const SizedBox(height: 8),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                const Text(
-                  'Exemplos de placa: ',
-                  style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              const Text(
+                'Exemplos de placa:',
+                style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+              ),
+              ...['RIO2A18', 'BRA3E24', 'ABC1234', 'XYZ9876'].map(
+                (sample) => ActionChip(
+                  label: Text(sample, style: const TextStyle(fontSize: 11)),
+                  visualDensity: VisualDensity.compact,
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  onPressed: () {
+                    _plateController.text = sample;
+                    _search();
+                  },
                 ),
-                ...['RIO2A18', 'BRA3E24', 'ABC1234', 'XYZ9876'].map(
-                  (sample) => Padding(
-                    padding: const EdgeInsets.only(right: 6),
-                    child: ActionChip(
-                      label: Text(sample, style: const TextStyle(fontSize: 11)),
-                      padding: EdgeInsets.zero,
-                      onPressed: () {
-                        _plateController.text = sample;
-                        _search();
-                      },
-                    ),
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
           const SizedBox(height: 14),
           if (_error != null)

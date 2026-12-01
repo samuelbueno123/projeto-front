@@ -50,6 +50,5 @@ void main() {
     expect(api.addAssemblyTopic, isA<Function>());
     expect(api.castAssemblyVote, isA<Function>());
 
-    expect(api.askAssistant, isA<Function>());
   });
 }

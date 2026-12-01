@@ -591,16 +591,32 @@ class AncoraContextMenu<T> extends StatelessWidget {
       child:
           child ??
           Container(
-            padding: const EdgeInsets.all(7),
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
             decoration: BoxDecoration(
-              color: tokens.surfaceSubtle,
+              color: tokens.isDark
+                  ? Colors.white.withValues(alpha: 0.12)
+                  : tokens.surfaceSubtle,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: tokens.border),
+              border: Border.all(color: tokens.borderStrong),
             ),
-            child: Icon(
-              Icons.more_horiz_rounded,
-              size: 18,
-              color: tokens.textSecondary,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.tune_rounded,
+                  size: 16,
+                  color: tokens.isDark ? Colors.white : tokens.textPrimary,
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  'Mais',
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    color: tokens.isDark ? Colors.white : tokens.textPrimary,
+                  ),
+                ),
+              ],
             ),
           ),
     );
@@ -785,7 +801,7 @@ class _AncoraNavigationShellState extends State<AncoraNavigationShell> {
 
     return Container(
       height: 64,
-      padding: EdgeInsets.symmetric(horizontal: isDesktop ? 16 : 10),
+      padding: EdgeInsets.symmetric(horizontal: isDesktop ? 16 : 8),
       decoration: BoxDecoration(
         color: tokens.surface,
         border: Border(
@@ -806,19 +822,6 @@ class _AncoraNavigationShellState extends State<AncoraNavigationShell> {
             ),
             const SizedBox(width: 6),
           ] else ...[
-            IconButton(
-              tooltip: _collapsed
-                  ? 'Expandir barra lateral'
-                  : 'Recolher barra lateral',
-              onPressed: () => setState(() => _collapsed = !_collapsed),
-              icon: Icon(
-                _collapsed
-                    ? Icons.view_sidebar_rounded
-                    : Icons.menu_open_rounded,
-                size: 20,
-                color: tokens.textSecondary,
-              ),
-            ),
             const SizedBox(width: 6),
           ],
           Expanded(
@@ -828,10 +831,10 @@ class _AncoraNavigationShellState extends State<AncoraNavigationShell> {
                 if (current != null) ...[
                   Icon(
                     current.activeIcon ?? current.icon,
-                    size: 19,
+                    size: isDesktop ? 19 : 18,
                     color: tokens.accent,
                   ),
-                  const SizedBox(width: 10),
+                  SizedBox(width: isDesktop ? 10 : 8),
                 ],
                 Flexible(
                   child: Text(
@@ -839,7 +842,7 @@ class _AncoraNavigationShellState extends State<AncoraNavigationShell> {
                         current?.label ??
                         widget.title,
                     style: TextStyle(
-                      fontSize: 17,
+                      fontSize: isDesktop ? 17 : 15.5,
                       fontWeight: FontWeight.w800,
                       letterSpacing: -0.35,
                       color: tokens.textPrimary,
@@ -850,19 +853,17 @@ class _AncoraNavigationShellState extends State<AncoraNavigationShell> {
               ],
             ),
           ),
-          const SizedBox(width: 8),
-          Flexible(
-            flex: isDesktop ? 5 : 3,
-            fit: FlexFit.loose,
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
+          const SizedBox(width: 6),
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: isDesktop ? screenWidth * 0.65 : screenWidth * 0.48,
+            ),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
                     if (isDesktop) ...[
-                      const AncoraConnectionStatusPill(),
                       if (screenWidth >= 1520) ...[
                         const SizedBox(width: 8),
                         const AncoraLiveClockPill(),
@@ -936,7 +937,7 @@ class _AncoraNavigationShellState extends State<AncoraNavigationShell> {
                     ],
                     ...widget.headerActions.map(
                       (w) => Padding(
-                        padding: const EdgeInsets.only(left: 6),
+                        padding: EdgeInsets.only(left: isDesktop ? 6 : 2),
                         child: w,
                       ),
                     ),
@@ -944,7 +945,6 @@ class _AncoraNavigationShellState extends State<AncoraNavigationShell> {
                 ),
               ),
             ),
-          ),
         ],
       ),
     );
@@ -963,7 +963,7 @@ class _AncoraNavigationShellState extends State<AncoraNavigationShell> {
         Padding(
           padding: EdgeInsets.fromLTRB(
             collapsed ? 12 : 16,
-            16,
+            13,
             collapsed ? 12 : 12,
             12,
           ),
