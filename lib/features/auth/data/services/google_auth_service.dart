@@ -385,6 +385,10 @@ class AuthService {
         if (oauthError is String && oauthError.trim().isNotEmpty) {
           return oauthError;
         }
+        final oauthErrorCode = decoded['error'];
+        if (oauthErrorCode is String && oauthErrorCode == 'invalid_client') {
+          return 'Falha de autenticação do cliente OAuth2 (invalid_client). Verifique CLIENT_ID e CLIENT_SECRET.';
+        }
         final message = decoded['message'];
         final errors = decoded['errors'];
         if (errors is List && errors.isNotEmpty) {

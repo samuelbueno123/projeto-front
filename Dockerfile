@@ -33,10 +33,14 @@ COPY assets ./assets
 # Build Flutter Web release with dart-defines ("auto" resolves host dynamically in browser)
 ARG API_BASE_URL=auto
 ARG GOOGLE_WEB_CLIENT_ID=1093543407623-ch2dq0uh0bnvrhm6pkf6kd8v75bvr3a0.apps.googleusercontent.com
+ARG OAUTH_CLIENT_ID=ancora-app
+ARG OAUTH_CLIENT_SECRET=myclientsecret
 
 RUN flutter build web --release \
     --dart-define=API_BASE_URL=${API_BASE_URL} \
-    --dart-define=GOOGLE_WEB_CLIENT_ID=${GOOGLE_WEB_CLIENT_ID}
+    --dart-define=GOOGLE_WEB_CLIENT_ID=${GOOGLE_WEB_CLIENT_ID} \
+    --dart-define=OAUTH_CLIENT_ID=${OAUTH_CLIENT_ID} \
+    --dart-define=OAUTH_CLIENT_SECRET=${OAUTH_CLIENT_SECRET}
 
 # ------------------------------------------------------------------------------
 # 2. RUNNER STAGE (Hardened, unprivileged Nginx)

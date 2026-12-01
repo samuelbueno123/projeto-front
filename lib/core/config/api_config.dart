@@ -21,7 +21,7 @@ class ApiConfig {
 
   static const String oauthClientId = String.fromEnvironment(
     'OAUTH_CLIENT_ID',
-    defaultValue: 'myclientid',
+    defaultValue: 'ancora-app',
   );
   static const String oauthClientSecret = String.fromEnvironment(
     'OAUTH_CLIENT_SECRET',
